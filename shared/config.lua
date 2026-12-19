@@ -46,3 +46,11 @@ Config.Backgrounds = {
     'linear-gradient(160deg,#581c87,#1e1b4b)',
     'linear-gradient(160deg,#334155,#0f172a)',
 }
+
+-- Discord log (rsg-core webhook channel "phone").
+Config.LogTransfers = true
+Config.LogTransferAlert = 25000 -- transfers of this much or more get the alert level
+Config.LogCalls = true -- one entry when a call ends (who, how long, how it ended)
+Config.LogChirps = true -- chirps are public, so their text is logged
+Config.LogMessages = false -- text messages are private: when on, only who wrote to whom and how long it was is logged, never the text
+Config.LogAlerts = true -- emergency service alerts

@@ -117,6 +117,11 @@ local function finish(id, reason)
     if not c then return end
     calls[id] = nil
     local length = c.answered and os.time() - c.answered or 0
+    if Config.LogCalls then
+        exports['rsg-core']:Log('phone', 'call', { src = c.a, target = c.b, title = 'Phone call ended', fields = {
+            { name = 'From', value = c.aNum }, { name = 'To', value = c.bNum }, { name = 'Result', value = c.answered and 'answered' or tostring(reason) },
+            { name = 'Duration', value = length .. 's' } } })
+    end
     MySQL.insert('INSERT INTO rsg_phone_calls (citizenid, number, kind, duration, created) VALUES (?, ?, ?, ?, ?)',
         { c.aCid, c.bNum, 'out', length, os.time() })
     MySQL.insert('INSERT INTO rsg_phone_calls (citizenid, number, kind, duration, created) VALUES (?, ?, ?, ?, ?)',
@@ -299,6 +304,10 @@ Callback.register('send', function(src, number, body)
     if not target and not MySQL.scalar.await('SELECT 1 FROM rsg_phone_profiles WHERE phone = ?', { number }) then return fail('err_not_found') end
     local now = os.time()
     MySQL.insert.await('INSERT INTO rsg_phone_messages (sender, receiver, body, sent) VALUES (?, ?, ?, ?)', { p.number, number, body, now })
+    if Config.LogMessages then
+        exports['rsg-core']:Log('phone', 'message', { src = src, target = target, title = 'Text message sent', fields = {
+            { name = 'From', value = p.number }, { name = 'To', value = number }, { name = 'Length', value = #body .. ' characters' } } })
+    end
     local tp = target and profiles[target]
     if tp and not tp.settings.airplane and hasPhone(target) then
         TriggerClientEvent('rsg-phone:client:message', target, {
@@ -357,6 +366,10 @@ Callback.register('transfer', function(src, number, amount)
     MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { p.citizenid, 'out', amount, number, now })
     MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { profiles[target].citizenid, 'in', amount, p.number, now })
     TriggerClientEvent('rsg-phone:client:transfer', target, { amount = amount, from = p.number, name = contactName(profiles[target].citizenid, p.number) })
+    if Config.LogTransfers then
+        exports['rsg-core']:Log('phone', 'transfer', { src = src, target = target, title = 'Bank transfer', level = amount >= Config.LogTransferAlert and 'alert' or 'info', fields = {
+            { name = 'Amount', value = '$' .. amount }, { name = 'From number', value = p.number }, { name = 'To number', value = number } } })
+    end
     return { ok = true }
 end)
 
@@ -388,6 +401,9 @@ Callback.register('chirpPost', function(src, body)
         if not op.settings.airplane then
             TriggerClientEvent('rsg-phone:client:chirp', other, { id = id, handle = handle, body = body, created = now, mine = other == src })
         end
+    end
+    if Config.LogChirps then
+        exports['rsg-core']:Log('phone', 'chirp', { src = src, title = 'Chirp posted', text = body, fields = { { name = 'Handle', value = handle } } })
     end
     return { ok = true }
 end)
@@ -437,6 +453,10 @@ Callback.register('alert', function(src, job, text)
         end
     end
     if sent == 0 then return fail('err_nobody') end
+    if Config.LogAlerts then
+        exports['rsg-core']:Log('phone', 'alert', { src = src, title = 'Emergency service alert', level = 'warn', text = text, fields = {
+            { name = 'Service', value = job }, { name = 'Sent to', value = sent .. ' on duty' } } })
+    end
     return { ok = true }
 end)
 

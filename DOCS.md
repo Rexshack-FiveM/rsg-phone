@@ -70,3 +70,8 @@ en, de, el, es, fr, ja, nl, pl, pt-br, ro
 - Chirp has no moderation tools yet, and handles are not unique.
 - Voice has no phone audio filter (rsg-voice has none).
 - No garages, houses, camera or gallery apps; rsg-framework has no resources for them yet.
+
+## Discord log
+Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Entries are embeds with the player, character, job, Discord mention, license and position. Use `/webhooktest phone` to check it. See the rsg-core DOCS.md for every option.
