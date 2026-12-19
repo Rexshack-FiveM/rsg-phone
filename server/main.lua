@@ -1,0 +1,449 @@
+local core = exports['rsg-core']
+local profiles, byNumber = {}, {} -- src -> { citizenid, number, settings }; number -> src (cleared on logout: Enhanced reuses server IDs)
+local calls, callOf, stamps, nextCall = {}, {}, {}, 0
+
+local function fail(err) return { ok = false, err = err } end
+local function player(src) return core:GetPlayerData(src) end
+
+-- Runs sql/rsg-phone.sql so there is one copy of the tables.
+local function ensureTables()
+    local raw = LoadResourceFile(GetCurrentResourceName(), 'sql/rsg-phone.sql') or ''
+    raw = raw:gsub('%-%-[^\n]*', '')
+    for statement in raw:gmatch('[^;]+') do
+        if statement:find('%S') then MySQL.query.await(statement) end
+    end
+    MySQL.update('DELETE FROM rsg_phone_calls WHERE created < ?', { os.time() - Config.CallKeepDays * 86400 })
+    MySQL.update('DELETE FROM rsg_phone_transactions WHERE created < ?', { os.time() - Config.TransactionKeepDays * 86400 })
+end
+
+local function ready(src, key, ms)
+    stamps[src] = stamps[src] or {}
+    local now = GetGameTimer()
+    if stamps[src][key] and now - stamps[src][key] < ms then return false end
+    stamps[src][key] = now
+    return true
+end
+
+local function cleanNumber(n)
+    local s = tostring(n or ''):gsub('%D', '')
+    if #s < 3 or #s > 15 then return nil end
+    return s
+end
+
+local function cleanText(s, max)
+    if type(s) ~= 'string' then return nil end
+    s = (s:gsub('%c', ' ')):match('^%s*(.-)%s*$')
+    if s == '' or (utf8.len(s) or #s) > max then return nil end
+    return s
+end
+
+local function hasPhone(src)
+    if not Config.RequireItem then return true end
+    local ok, count = pcall(function() return exports['rsg-inventory']:GetItemCount(src, Config.Item) end)
+    return ok and (count or 0) > 0
+end
+
+-- Returns profile, data, or nil and an error key.
+local function ctx(src)
+    local p, d = profiles[src], player(src)
+    if not p or not d then return nil, 'err_invalid' end
+    if d.metadata.dead then return nil, 'err_dead' end
+    if not hasPhone(src) then return nil, 'no_phone' end
+    return p, d
+end
+
+local function defaultHandle(d, number)
+    local ci = d.charinfo or {}
+    local h = ((ci.firstname or '') .. '_' .. (ci.lastname or '')):lower():gsub('[^%w_]', '')
+    if #h < 3 then h = 'user' .. number:sub(-4) end
+    return h:sub(1, 20)
+end
+
+local function contactName(cid, number)
+    return MySQL.scalar.await('SELECT name FROM rsg_phone_contacts WHERE citizenid = ? AND number = ?', { cid, number })
+end
+
+local function findByCid(cid)
+    for src, p in pairs(profiles) do if p.citizenid == cid then return src end end
+end
+
+local function addMail(cid, sender, subject, body)
+    sender, subject = tostring(sender):sub(1, 40), tostring(subject):sub(1, 80)
+    local id = MySQL.insert.await('INSERT INTO rsg_phone_mails (citizenid, sender, subject, body, sent) VALUES (?, ?, ?, ?, ?)',
+        { cid, sender, subject, tostring(body), os.time() })
+    local src = findByCid(cid)
+    if src then TriggerClientEvent('rsg-phone:client:mail', src, { id = id, sender = sender, silent = profiles[src].settings.dnd }) end
+    return id
+end
+
+local function newNumber()
+    for _ = 1, 20 do
+        local n = Config.NumberPrefix
+        for _ = 1, Config.NumberDigits do n = n .. math.random(0, 9) end
+        if not MySQL.scalar.await('SELECT 1 FROM rsg_phone_profiles WHERE phone = ?', { n }) then return n end
+    end
+end
+
+local function loadProfile(src)
+    local d = player(src)
+    if not d or profiles[src] then return end
+    local cid = d.citizenid
+    local row = MySQL.single.await('SELECT phone, settings FROM rsg_phone_profiles WHERE citizenid = ?', { cid })
+    local number, settings, created
+    if row then
+        number, settings = row.phone, json.decode(row.settings or '{}') or {}
+    else
+        number, settings, created = newNumber(), { background = 1, dnd = false, airplane = false }, true
+        if not number then return print('^1[rsg-phone] could not find a free phone number^0') end
+        MySQL.insert.await('INSERT INTO rsg_phone_profiles (citizenid, phone, settings, created) VALUES (?, ?, ?, ?)',
+            { cid, number, json.encode(settings), os.time() })
+    end
+    -- The player may have left during the queries.
+    local now = player(src)
+    if not now or now.citizenid ~= cid then return end
+    profiles[src] = { citizenid = cid, number = number, settings = settings }
+    byNumber[number] = src
+    if created then addMail(cid, L('welcome_sender'), L('welcome_subject'), L('welcome_body', number)) end
+end
+
+local function voice(src, id)
+    pcall(function() exports['rsg-voice']:SetCall(src, id) end)
+end
+
+local function finish(id, reason)
+    local c = calls[id]
+    if not c then return end
+    calls[id] = nil
+    local length = c.answered and os.time() - c.answered or 0
+    MySQL.insert('INSERT INTO rsg_phone_calls (citizenid, number, kind, duration, created) VALUES (?, ?, ?, ?, ?)',
+        { c.aCid, c.bNum, 'out', length, os.time() })
+    MySQL.insert('INSERT INTO rsg_phone_calls (citizenid, number, kind, duration, created) VALUES (?, ?, ?, ?, ?)',
+        { c.bCid, c.aNum, c.answered and 'in' or 'missed', length, os.time() })
+    for _, src in ipairs({ c.a, c.b }) do
+        if callOf[src] == id then callOf[src] = nil end
+        voice(src, 0)
+        TriggerClientEvent('rsg-phone:client:callEnded', src, id, reason, src == c.b)
+    end
+end
+
+local function cleanup(src)
+    if callOf[src] then finish(callOf[src], 'dropped') end
+    local p = profiles[src]
+    if p and byNumber[p.number] == src then byNumber[p.number] = nil end
+    profiles[src], stamps[src] = nil, nil
+end
+
+AddEventHandler('rsg-core:server:playerLoaded', function(src) loadProfile(src) end)
+AddEventHandler('rsg-core:server:playerUnloaded', cleanup)
+AddEventHandler('playerDropped', function() cleanup(source) end)
+
+MySQL.ready(function()
+    if Config.AutoDatabase then ensureTables() end
+    for _, id in ipairs(GetPlayers()) do loadProfile(tonumber(id)) end
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    for id in pairs(calls) do finish(id, 'hangup') end
+end)
+
+---------------------------------------------------------------- session
+Callback.register('init', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    local contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid })
+    local settings = p.settings
+    return {
+        ok = true, number = p.number, handle = settings.handle or defaultHandle(d, p.number),
+        settings = { background = settings.background or 1, dnd = settings.dnd == true, airplane = settings.airplane == true },
+        contacts = contacts,
+        unreadMessages = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_messages WHERE receiver = ? AND is_read = 0', { p.number }) or 0,
+        unreadMail = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_mails WHERE citizenid = ? AND is_read = 0', { p.citizenid }) or 0,
+        call = callOf[src] and true or false,
+    }
+end)
+
+Callback.register('saveSettings', function(src, s)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if type(s) ~= 'table' then return fail('err_invalid') end
+    local bg = math.tointeger(s.background)
+    if not bg or bg < 1 or bg > #Config.Backgrounds then bg = p.settings.background or 1 end
+    local handle
+    if type(s.handle) == 'string' and s.handle ~= '' then
+        if not s.handle:match('^[%w_]+$') or #s.handle < 3 or #s.handle > 20 then return fail('err_invalid') end
+        handle = s.handle
+    end
+    p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true }
+    MySQL.update('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(p.settings), p.citizenid })
+    if p.settings.airplane and callOf[src] then finish(callOf[src], 'hangup') end
+    return { ok = true, handle = handle or defaultHandle(d, p.number) }
+end)
+
+---------------------------------------------------------------- contacts
+Callback.register('contactAdd', function(src, name, number)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    name, number = cleanText(name, 24), cleanNumber(number)
+    if not name or not number then return fail('err_invalid') end
+    if MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_contacts WHERE citizenid = ?', { p.citizenid }) >= Config.MaxContacts then return fail('err_invalid') end
+    -- One entry per number: saving it again renames the contact.
+    MySQL.query.await('INSERT INTO rsg_phone_contacts (citizenid, name, number) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name)',
+        { p.citizenid, name, number })
+    return { ok = true, contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid }) }
+end)
+
+Callback.register('contactDelete', function(src, id)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    id = math.tointeger(id)
+    if not id then return fail('err_invalid') end
+    MySQL.update.await('DELETE FROM rsg_phone_contacts WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    return { ok = true, contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid }) }
+end)
+
+---------------------------------------------------------------- calls
+Callback.register('history', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    return { ok = true, list = MySQL.query.await('SELECT number, kind, duration, created FROM rsg_phone_calls WHERE citizenid = ? ORDER BY id DESC LIMIT ?',
+        { p.citizenid, Config.HistoryLimit }) }
+end)
+
+Callback.register('call', function(src, number)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if p.settings.airplane then return fail('err_airplane') end
+    number = cleanNumber(number)
+    if not number then return fail('err_invalid') end
+    if number == p.number then return fail('err_self') end
+    if callOf[src] then return fail('err_busy') end
+    local target = byNumber[number]
+    local tp = target and profiles[target]
+    local td = tp and player(target)
+    if not tp or not td or tp.settings.airplane or td.metadata.dead or not hasPhone(target) then return fail('call_unavailable') end
+    if callOf[target] then return fail('call_busy') end
+    nextCall = nextCall + 1
+    local id = nextCall
+    calls[id] = { id = id, a = src, b = target, aCid = p.citizenid, bCid = tp.citizenid, aNum = p.number, bNum = number }
+    callOf[src], callOf[target] = id, id
+    TriggerClientEvent('rsg-phone:client:incoming', target, {
+        id = id, number = p.number, name = contactName(tp.citizenid, p.number), silent = tp.settings.dnd == true,
+    })
+    SetTimeout(Config.RingSeconds * 1000, function()
+        local c = calls[id]
+        if c and not c.answered then finish(id, 'no_answer') end
+    end)
+    return { ok = true, id = id, number = number, name = contactName(p.citizenid, number) }
+end)
+
+Callback.register('answer', function(src)
+    local id = callOf[src]
+    local c = id and calls[id]
+    if not c or c.b ~= src or c.answered then return fail('err_invalid') end
+    c.answered = os.time()
+    voice(c.a, id)
+    voice(c.b, id)
+    TriggerClientEvent('rsg-phone:client:callActive', c.a, id)
+    TriggerClientEvent('rsg-phone:client:callActive', c.b, id)
+    return { ok = true }
+end)
+
+Callback.register('hangup', function(src)
+    local id = callOf[src]
+    local c = id and calls[id]
+    if not c then return fail('err_invalid') end
+    finish(id, c.answered and 'hangup' or (c.a == src and 'cancelled' or 'declined'))
+    return { ok = true }
+end)
+
+---------------------------------------------------------------- messages
+Callback.register('conversations', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    local n = p.number
+    local rows = MySQL.query.await([[
+        SELECT m.body, m.sent, m.sender, x.other,
+               (SELECT COUNT(*) FROM rsg_phone_messages u WHERE u.receiver = ? AND u.sender = x.other AND u.is_read = 0) AS unread
+        FROM rsg_phone_messages m
+        JOIN (SELECT IF(sender = ?, receiver, sender) AS other, MAX(id) AS last_id
+              FROM rsg_phone_messages WHERE sender = ? OR receiver = ? GROUP BY other) x ON m.id = x.last_id
+        ORDER BY m.id DESC LIMIT 50]], { n, n, n, n })
+    return { ok = true, list = rows }
+end)
+
+Callback.register('thread', function(src, other)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    other = cleanNumber(other)
+    if not other then return fail('err_invalid') end
+    MySQL.update.await('UPDATE rsg_phone_messages SET is_read = 1 WHERE receiver = ? AND sender = ? AND is_read = 0', { p.number, other })
+    local rows = MySQL.query.await([[
+        SELECT * FROM (SELECT body, sent, (sender = ?) AS mine, id FROM rsg_phone_messages
+        WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?) ORDER BY id DESC LIMIT 100) t ORDER BY id]],
+        { p.number, p.number, other, other, p.number })
+    return { ok = true, list = rows }
+end)
+
+Callback.register('send', function(src, number, body)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if p.settings.airplane then return fail('err_airplane') end
+    number, body = cleanNumber(number), cleanText(body, Config.MaxMessage)
+    if not number or not body then return fail('err_invalid') end
+    if number == p.number then return fail('err_self') end
+    if not ready(src, 'message', Config.MessageCooldown) then return fail('err_cooldown') end
+    local target = byNumber[number]
+    if not target and not MySQL.scalar.await('SELECT 1 FROM rsg_phone_profiles WHERE phone = ?', { number }) then return fail('err_not_found') end
+    local now = os.time()
+    MySQL.insert.await('INSERT INTO rsg_phone_messages (sender, receiver, body, sent) VALUES (?, ?, ?, ?)', { p.number, number, body, now })
+    local tp = target and profiles[target]
+    if tp and not tp.settings.airplane and hasPhone(target) then
+        TriggerClientEvent('rsg-phone:client:message', target, {
+            from = p.number, name = contactName(tp.citizenid, p.number), body = body, sent = now, silent = tp.settings.dnd == true,
+        })
+    end
+    return { ok = true, sent = now }
+end)
+
+---------------------------------------------------------------- mail
+Callback.register('mails', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    return { ok = true, list = MySQL.query.await('SELECT id, sender, subject, sent, is_read FROM rsg_phone_mails WHERE citizenid = ? ORDER BY id DESC LIMIT ?',
+        { p.citizenid, Config.MailLimit }) }
+end)
+
+Callback.register('mailRead', function(src, id)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    id = math.tointeger(id)
+    if not id then return fail('err_invalid') end
+    local row = MySQL.single.await('SELECT id, sender, subject, body, sent FROM rsg_phone_mails WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    if not row then return fail('err_not_found') end
+    MySQL.update('UPDATE rsg_phone_mails SET is_read = 1 WHERE id = ?', { id })
+    return { ok = true, mail = row }
+end)
+
+Callback.register('mailDelete', function(src, id)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    id = math.tointeger(id)
+    if not id then return fail('err_invalid') end
+    MySQL.update.await('DELETE FROM rsg_phone_mails WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    return { ok = true }
+end)
+
+---------------------------------------------------------------- bank
+Callback.register('transfer', function(src, number, amount)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if p.settings.airplane then return fail('err_airplane') end
+    number, amount = cleanNumber(number), math.tointeger(tonumber(amount))
+    if not number or not amount or amount < 1 or amount > Config.TransferMax then return fail('err_invalid') end
+    if number == p.number then return fail('err_self') end
+    local target = byNumber[number]
+    if not target or not profiles[target] then return fail('err_offline') end
+    if not ready(src, 'transfer', Config.TransferCooldown) then return fail('err_cooldown') end
+    if d.money.bank < amount then return fail('err_insufficient') end
+    if not core:RemoveMoney(src, 'bank', amount) then return fail('err_insufficient') end
+    if not core:AddMoney(target, 'bank', amount) then
+        core:AddMoney(src, 'bank', amount) -- give it back
+        return fail('err_offline')
+    end
+    local now = os.time()
+    MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { p.citizenid, 'out', amount, number, now })
+    MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { profiles[target].citizenid, 'in', amount, p.number, now })
+    TriggerClientEvent('rsg-phone:client:transfer', target, { amount = amount, from = p.number, name = contactName(profiles[target].citizenid, p.number) })
+    return { ok = true }
+end)
+
+Callback.register('transactions', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    return { ok = true, list = MySQL.query.await('SELECT kind, amount, number, created FROM rsg_phone_transactions WHERE citizenid = ? ORDER BY id DESC LIMIT ?',
+        { p.citizenid, Config.TransactionLimit }) }
+end)
+
+---------------------------------------------------------------- chirp
+Callback.register('chirps', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    return { ok = true, list = MySQL.query.await('SELECT id, handle, body, created, (citizenid = ?) AS mine FROM rsg_phone_chirps ORDER BY id DESC LIMIT ?',
+        { p.citizenid, Config.ChirpFeed }) }
+end)
+
+Callback.register('chirpPost', function(src, body)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if p.settings.airplane then return fail('err_airplane') end
+    body = cleanText(body, Config.ChirpLength)
+    if not body then return fail('err_invalid') end
+    if not ready(src, 'chirp', Config.ChirpCooldown) then return fail('err_cooldown') end
+    local handle, now = p.settings.handle or defaultHandle(d, p.number), os.time()
+    local id = MySQL.insert.await('INSERT INTO rsg_phone_chirps (citizenid, handle, body, created) VALUES (?, ?, ?, ?)', { p.citizenid, handle, body, now })
+    for other, op in pairs(profiles) do
+        if not op.settings.airplane then
+            TriggerClientEvent('rsg-phone:client:chirp', other, { id = id, handle = handle, body = body, created = now, mine = other == src })
+        end
+    end
+    return { ok = true }
+end)
+
+Callback.register('chirpDelete', function(src, id)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    id = math.tointeger(id)
+    if not id then return fail('err_invalid') end
+    MySQL.update.await('DELETE FROM rsg_phone_chirps WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    return { ok = true }
+end)
+
+---------------------------------------------------------------- services
+local function onJob(job)
+    local list = {}
+    for src in pairs(profiles) do
+        local d = player(src)
+        if d and d.job and d.job.name == job and not d.metadata.dead and hasPhone(src) then list[#list + 1] = src end
+    end
+    return list
+end
+
+Callback.register('services', function(src)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    local list = {}
+    for _, s in ipairs(Config.Services) do list[#list + 1] = { job = s.job, label = s.label, count = #onJob(s.job) } end
+    return { ok = true, list = list }
+end)
+
+Callback.register('alert', function(src, job, text)
+    local p, d = ctx(src)
+    if not p then return fail(d) end
+    if p.settings.airplane then return fail('err_airplane') end
+    local known = false
+    for _, s in ipairs(Config.Services) do if s.job == job then known = true end end
+    text = cleanText(text, Config.AlertLength)
+    if not known or not text then return fail('err_invalid') end
+    if not ready(src, 'alert', Config.AlertCooldown) then return fail('err_cooldown') end
+    local c = GetEntityCoords(GetPlayerPed(src))
+    local sent = 0
+    for _, target in ipairs(onJob(job)) do
+        if target ~= src then
+            sent = sent + 1
+            TriggerClientEvent('rsg-phone:client:alert', target, { from = p.number, text = text, x = c.x, y = c.y })
+        end
+    end
+    if sent == 0 then return fail('err_nobody') end
+    return { ok = true }
+end)
+
+---------------------------------------------------------------- exports
+exports('GetPhoneNumber', function(src) return profiles[src] and profiles[src].number end)
+exports('GetSourceByNumber', function(number) return byNumber[tostring(number)] end)
+-- target: a server id or a citizenid. The mail is stored even when the player is offline.
+exports('SendMail', function(target, sender, subject, body)
+    local cid = type(target) == 'number' and (profiles[target] and profiles[target].citizenid) or (type(target) == 'string' and target) or nil
+    if not cid or type(sender) ~= 'string' or type(subject) ~= 'string' or type(body) ~= 'string' then return false end
+    return addMail(cid, sender, subject, body) ~= nil
+end)
