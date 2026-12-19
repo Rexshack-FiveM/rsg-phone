@@ -3,7 +3,7 @@
 > **For FiveM for GTA V Enhanced only.**
 
 ## Overview
-A phone with eight apps. All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
+A phone with eight apps (nine with rsg-taxi). All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
 
 | App | What it does |
 |---|---|
@@ -15,6 +15,7 @@ A phone with eight apps. All data is read and written on the server; the NUI onl
 | Chirp | Public feed; posts are sent live to everyone with a phone |
 | Services | Counts players per job and sends them an alert with your position (sets a waypoint for them) |
 | Settings | Background, Chirp handle, do not disturb, airplane mode |
+| Taxi | Only shown while rsg-taxi is running. Closes the phone and opens the rsg-taxi booking screen (`exports['rsg-taxi']:Open()`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent).

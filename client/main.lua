@@ -74,7 +74,7 @@ local function openPhone()
     SetNuiFocus(true, true)
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
-        call = call, services = #Config.Services > 0,
+        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started',
         clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
     })
     CreateThread(pose)
@@ -112,6 +112,16 @@ local allowed = {
 RegisterNUICallback('close', function(_, cb)
     closePhone()
     cb({})
+end)
+
+-- The Taxi app lives in rsg-taxi: close the phone and open its booking screen.
+RegisterNUICallback('taxi', function(_, cb)
+    cb({})
+    closePhone()
+    CreateThread(function()
+        Wait(150)
+        pcall(function() exports['rsg-taxi']:Open() end)
+    end)
 end)
 
 RegisterNUICallback('rpc', function(data, cb)

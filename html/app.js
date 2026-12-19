@@ -1,5 +1,5 @@
 const root = document.getElementById('phone')
-const S = { unreadBy: {}, labels: {}, init: null, money: {}, view: 'home', params: {}, call: null, clock: '', backgrounds: [], services: false, ui: null }
+const S = { unreadBy: {}, labels: {}, init: null, money: {}, view: 'home', params: {}, call: null, clock: '', backgrounds: [], services: false, taxi: false, ui: null }
 let callTimer = null
 
 const t = (key, ...args) => {
@@ -60,6 +60,7 @@ const APPS = [
   { id: 'bank', icon: '🏦', color: '#0ea5e9' },
   { id: 'chirp', icon: '🐦', color: '#38bdf8' },
   { id: 'services', icon: '🚨', color: '#ef4444' },
+  { id: 'taxi', icon: '🚕', color: '#eab308' },
   { id: 'settings', icon: '⚙️', color: '#6b7280' },
 ]
 
@@ -81,8 +82,8 @@ const emptyText = key => h('div', { class: 'muted', text: t(key) })
 const views = {
   home(ui) {
     const badge = { messages: S.init.unreadMessages, mail: S.init.unreadMail }
-    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => a.id !== 'services' || S.services).map(a =>
-      h('div', { class: 'app', onclick: () => go(a.id) },
+    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi)).map(a =>
+      h('div', { class: 'app', onclick: () => (a.id === 'taxi' ? post('taxi') : go(a.id)) },
         h('div', { class: 'icon', style: `background:${a.color}`, text: a.icon }),
         h('span', { text: t('app_' + a.id) }),
         badge[a.id] > 0 ? h('div', { class: 'badge', text: String(badge[a.id]) }) : null))))
@@ -371,7 +372,7 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   switch (data.action) {
     case 'open':
-      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, clock: data.clock, view: 'home', params: {} })
+      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, clock: data.clock, view: 'home', params: {} })
       root.hidden = false
       draw()
       break

@@ -2,7 +2,7 @@
 
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
-A phone for the RSG framework, inspired by the app set of qb-phone (the code is original). Phone, Contacts, Messages, Mail, Bank, Chirp, Services and Settings.
+A phone for the RSG framework, inspired by the app set of qb-phone (the code is original). Phone, Contacts, Messages, Mail, Bank, Chirp, Services and Settings, plus a Taxi app when rsg-taxi is installed.
 
 - Every character gets a phone number the first time they use the framework with this resource running.
 - Calls use rsg-voice (`SetCall`), so both callers hear each other wherever they are.
