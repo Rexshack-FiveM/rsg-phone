@@ -356,19 +356,22 @@ Callback.register('transfer', function(src, number, amount)
     local target = byNumber[number]
     if not target or not profiles[target] then return fail('err_offline') end
     if not ready(src, 'transfer', Config.TransferCooldown) then return fail('err_cooldown') end
-    if d.money.bank < amount then return fail('err_insufficient') end
-    if not core:RemoveMoney(src, 'bank', amount) then return fail('err_insufficient') end
-    if not core:AddMoney(target, 'bank', amount) then
-        core:AddMoney(src, 'bank', amount) -- give it back
+    -- A transfer fee (Economy fee 'transfer') is taken on top of the amount and goes to the treasury.
+    local fee = Economy.Fee('transfer', amount)
+    if d.money.bank < amount + fee then return fail('err_insufficient') end
+    if not core:RemoveMoney(src, 'bank', amount, 'transfer:phone_out') then return fail('err_insufficient') end
+    if not core:AddMoney(target, 'bank', amount, 'transfer:phone_in') then
+        core:AddMoney(src, 'bank', amount, 'refund:phone') -- give it back
         return fail('err_offline')
     end
+    if fee > 0 and core:RemoveMoney(src, 'bank', fee, 'fee:transfer') then Economy.Deposit(fee, 'transfer fee') else fee = 0 end
     local now = os.time()
     MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { p.citizenid, 'out', amount, number, now })
     MySQL.insert('INSERT INTO rsg_phone_transactions (citizenid, kind, amount, number, created) VALUES (?, ?, ?, ?, ?)', { profiles[target].citizenid, 'in', amount, p.number, now })
     TriggerClientEvent('rsg-phone:client:transfer', target, { amount = amount, from = p.number, name = contactName(profiles[target].citizenid, p.number) })
     if Config.LogTransfers then
         exports['rsg-core']:Log('phone', 'transfer', { src = src, target = target, title = 'Bank transfer', level = amount >= Config.LogTransferAlert and 'alert' or 'info', fields = {
-            { name = 'Amount', value = '$' .. amount }, { name = 'From number', value = p.number }, { name = 'To number', value = number } } })
+            { name = 'Amount', value = '$' .. amount }, { name = 'Fee', value = '$' .. fee }, { name = 'From number', value = p.number }, { name = 'To number', value = number } } })
     end
     return { ok = true }
 end)
