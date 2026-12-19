@@ -14,6 +14,8 @@ local function ensureTables()
     end
     MySQL.update('DELETE FROM rsg_phone_calls WHERE created < ?', { os.time() - Config.CallKeepDays * 86400 })
     MySQL.update('DELETE FROM rsg_phone_transactions WHERE created < ?', { os.time() - Config.TransactionKeepDays * 86400 })
+    if Config.MessageKeepDays > 0 then MySQL.update('DELETE FROM rsg_phone_messages WHERE sent < ?', { os.time() - Config.MessageKeepDays * 86400 }) end
+    if Config.ChirpKeepDays > 0 then MySQL.update('DELETE FROM rsg_phone_chirps WHERE created < ?', { os.time() - Config.ChirpKeepDays * 86400 }) end
 end
 
 local function ready(src, key, ms)

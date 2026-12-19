@@ -35,6 +35,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 | `ChirpLength`, `ChirpCooldown`, `ChirpFeed` | Chirp limits |
 | `TransferMax`, `TransferCooldown` | Bank transfer limits |
 | `TransactionKeepDays`, `TransactionLimit` | Transfer history kept and shown |
+| `MessageKeepDays`, `ChirpKeepDays` | Texts and chirps older than this are deleted on start (0 keeps them forever) |
 | `Services`, `AlertLength`, `AlertCooldown` | Job names (from rsg-core `Config.Jobs`) that can be alerted |
 | `Backgrounds` | CSS backgrounds in Settings |
 

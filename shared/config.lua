@@ -25,6 +25,8 @@ Config.ChirpFeed = 40
 
 Config.TransferMax = 50000
 Config.TransferCooldown = 5000
+Config.MessageKeepDays = 90 -- text messages older than this are deleted on start (0 keeps them forever)
+Config.ChirpKeepDays = 30 -- chirps older than this are deleted on start (0 keeps them forever)
 Config.TransactionKeepDays = 60 -- transfer history older than this is deleted on start
 Config.TransactionLimit = 20 -- shown in the Bank app
 
