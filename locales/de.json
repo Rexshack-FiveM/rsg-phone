@@ -95,5 +95,6 @@
   "cam_recording": "Aufnahme läuft... Enter: stoppen",
   "cam_saved_photo": "Foto gespeichert",
   "cam_saved_video": "Video gespeichert",
-  "media_loading": "Lädt..."
+  "media_loading": "Lädt...",
+  "cam_stopping": "Wird beendet..."
 }

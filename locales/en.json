@@ -95,5 +95,6 @@
   "cam_recording": "Recording... Enter: stop",
   "cam_saved_photo": "Photo saved",
   "cam_saved_video": "Video saved",
-  "media_loading": "Loading..."
+  "media_loading": "Loading...",
+  "cam_stopping": "Stopping..."
 }

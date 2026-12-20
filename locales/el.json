@@ -95,5 +95,6 @@
   "cam_recording": "Εγγραφή... Enter: διακοπή",
   "cam_saved_photo": "Η φωτογραφία αποθηκεύτηκε",
   "cam_saved_video": "Το βίντεο αποθηκεύτηκε",
-  "media_loading": "Φόρτωση..."
+  "media_loading": "Φόρτωση...",
+  "cam_stopping": "Διακοπή..."
 }

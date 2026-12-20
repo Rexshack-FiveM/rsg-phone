@@ -95,5 +95,6 @@
   "cam_recording": "Se înregistrează... Enter: oprește",
   "cam_saved_photo": "Fotografie salvată",
   "cam_saved_video": "Videoclip salvat",
-  "media_loading": "Se încarcă..."
+  "media_loading": "Se încarcă...",
+  "cam_stopping": "Se oprește..."
 }

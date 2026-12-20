@@ -619,7 +619,13 @@ end)
 
 RegisterNetEvent('rsg-phone:server:stopVideo', function()
     local src = source
-    if captures[src] then pcall(function() exports.screencapture:stopVideoCapture(captures[src]) end) end
+    if captures[src] then
+        local ok, err = pcall(function() exports.screencapture:stopVideoCapture(captures[src]) end)
+        if not ok then print(('^1[rsg-phone] could not stop the video capture: %s^0'):format(err)) end
+    else
+        -- nothing is recording: let the player's camera leave the recording state
+        TriggerClientEvent('rsg-phone:client:recording', src, false)
+    end
 end)
 
 local function mediaLeave(src)

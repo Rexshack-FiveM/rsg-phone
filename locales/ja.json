@@ -95,5 +95,6 @@
   "cam_recording": "録画中... Enter: 停止",
   "cam_saved_photo": "写真を保存しました",
   "cam_saved_video": "動画を保存しました",
-  "media_loading": "読み込み中..."
+  "media_loading": "読み込み中...",
+  "cam_stopping": "停止中..."
 }

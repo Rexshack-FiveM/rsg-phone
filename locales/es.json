@@ -95,5 +95,6 @@
   "cam_recording": "Grabando... Enter: parar",
   "cam_saved_photo": "Foto guardada",
   "cam_saved_video": "Vídeo guardado",
-  "media_loading": "Cargando..."
+  "media_loading": "Cargando...",
+  "cam_stopping": "Deteniendo..."
 }

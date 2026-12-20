@@ -86,11 +86,16 @@ local function startCamera()
             if IsControlJustPressed(1, 177) then break -- back
             elseif IsControlJustPressed(1, 27) then front = not front pcall(Citizen.InvokeNative, 0x2491A93618B7D6C9, front and true or false) -- selfie camera (native name differs between builds)
             elseif not recording and (IsControlJustPressed(1, 174) or IsControlJustPressed(1, 175)) then video = not video
-            elseif IsControlJustPressed(1, 176) and GetGameTimer() - last > Config.Media.cooldown then
-                last = GetGameTimer()
+            elseif IsControlJustPressed(1, 176) then
+                -- stopping is never held back by the capture cooldown
                 if recording then
-                    TriggerServerEvent('rsg-phone:server:stopVideo')
-                else
+                    if GetGameTimer() - last > 400 then
+                        last = GetGameTimer()
+                        notify(L('cam_stopping'))
+                        TriggerServerEvent('rsg-phone:server:stopVideo')
+                    end
+                elseif GetGameTimer() - last > Config.Media.cooldown then
+                    last = GetGameTimer()
                     TriggerServerEvent('rsg-phone:server:capture', video and 'video' or 'photo')
                 end
             end
