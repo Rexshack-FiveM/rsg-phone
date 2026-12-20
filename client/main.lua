@@ -55,7 +55,7 @@ local function pose()
 end
 
 ---------------------------------------------------------------- camera
-local openPhone
+local openPhone, closePhone
 local camActive, recording = false, false
 
 -- Where the gallery loads files from: the server address the player joined unless Config.Media.baseUrl is set.
@@ -143,7 +143,7 @@ local function holdControls()
     end)
 end
 
-local function closePhone()
+function closePhone()
     if not isOpen then return end
     isOpen = false
     SetNuiFocusKeepInput(false)
