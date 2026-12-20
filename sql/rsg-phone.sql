@@ -65,17 +65,6 @@ CREATE TABLE IF NOT EXISTS rsg_phone_calls (
     KEY citizenid (citizenid)
 ) DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS rsg_phone_media (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    citizenid VARCHAR(12) NOT NULL,
-    file VARCHAR(40) NOT NULL,
-    kind VARCHAR(5) NOT NULL,
-    bytes INT NOT NULL,
-    created INT NOT NULL,
-    KEY owner (citizenid),
-    UNIQUE KEY file (file)
-) DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS rsg_phone_notes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     citizenid VARCHAR(12) NOT NULL,
@@ -92,4 +81,67 @@ CREATE TABLE IF NOT EXISTS rsg_phone_events (
     day CHAR(10) NOT NULL,
     at VARCHAR(5) NOT NULL DEFAULT '',
     KEY owner_day (citizenid, day)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_invoices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    from_cid VARCHAR(12) NOT NULL,
+    from_name VARCHAR(60) NOT NULL,
+    to_cid VARCHAR(12) NOT NULL,
+    to_name VARCHAR(60) NOT NULL,
+    amount INT NOT NULL,
+    reason VARCHAR(80) NOT NULL,
+    status VARCHAR(8) NOT NULL DEFAULT 'open',
+    created INT NOT NULL,
+    KEY from_cid (from_cid),
+    KEY to_cid (to_cid)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_news (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    author VARCHAR(60) NOT NULL,
+    author_cid VARCHAR(12) NOT NULL,
+    title VARCHAR(80) NOT NULL,
+    body VARCHAR(1500) NOT NULL,
+    created INT NOT NULL
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_feather (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(12) NOT NULL,
+    handle VARCHAR(20) NOT NULL,
+    body VARCHAR(200) NOT NULL,
+    parent INT NOT NULL DEFAULT 0,
+    created INT NOT NULL,
+    KEY parent (parent),
+    KEY citizenid (citizenid)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_feather_likes (
+    post INT NOT NULL,
+    citizenid VARCHAR(12) NOT NULL,
+    PRIMARY KEY (post, citizenid)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_groups (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL,
+    created INT NOT NULL
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_group_members (
+    grp INT NOT NULL,
+    citizenid VARCHAR(12) NOT NULL,
+    joined INT NOT NULL,
+    PRIMARY KEY (grp, citizenid),
+    KEY citizenid (citizenid)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_group_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    grp INT NOT NULL,
+    sender VARCHAR(15) NOT NULL,
+    body VARCHAR(300) NOT NULL,
+    sent INT NOT NULL,
+    KEY grp (grp)
 ) DEFAULT CHARSET=utf8mb4;

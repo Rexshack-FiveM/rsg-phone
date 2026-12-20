@@ -22,14 +22,6 @@ Settings: `shared/config.lua`. Language: `setr rsg_locale "en"`.
 
 See DOCS.md for the exports and details.
 
-## Camera and Gallery (1.3.0)
-Two apps. **Camera** puts the phone camera up (Enter takes a photo, Left/Right switches to video mode, Enter starts and stops a video, Up flips the camera, Backspace closes). The camera is a scripted camera at the character's head, so the picture is exactly what is on screen: the mouse looks around, the mouse wheel zooms, Up flips to a selfie view. **Gallery** shows the character's photos and videos, with a viewer and delete (press delete twice).
-- **Storage on your own server:** files are saved in `Config.Media.folder` (default `media/` inside this resource, or an absolute path; the folder must exist and be writable) under random names, and sent to the Gallery through the game in chunks (`Config.Media.chunkKB`), because the phone page cannot load files over `http://` from the game server. Back the folder up. The database table `rsg_phone_media` only records the owner, file name, kind and size. Deleting a photo or a character deletes the file.
-- **Needs** the `screencapture` resource started before rsg-phone (it is in the txAdminRecipe). Without it, or if the folder cannot be written, the camera and gallery apps stay off (a message is printed on start).
-- **Server decides:** the server takes the screenshot or recording itself (the client only asks), checks the phone item, a cooldown (`Config.Media.cooldown`), the limit per character (`maxPerPlayer`), the size limits and the file type. The Gallery can only fetch files that belong to the character asking, checked on the server. There is no web address for the files.
-- **Settings:** `Config.Media` (`enabled`, `folder`, `maxPerPlayer`, `cooldown`, `maxWidth`, `maxHeight`, `maxPhotoKB`, `videoSeconds`, `maxVideoMB`, `chunkKB`, `keepDays`).
-- **Discord log:** `media` event (who took a photo or video and its size, never the picture) with `Config.LogMedia`.
-- **Limits:** video recording in screencapture is experimental and untested on FiveM Enhanced. screencapture itself uploads to the server over `http://` from its hidden page; if that fails with 'Failed to fetch', set `protocol 'nui'` in screencapture's `fxmanifest.lua`. Nothing here has been tested in game.
 
 ## Phone system and everyday apps (1.4.0)
 Added while bringing rsg-phone closer to sky_phone (written from scratch, no code copied; sky_phone is GPL-3.0).
@@ -44,9 +36,31 @@ Added while bringing rsg-phone closer to sky_phone (written from scratch, no cod
 - Code layout: `server/apps.lua`, `client/apps.lua` and `html/apps.js` hold these features and use the helpers shared by `main.lua` and `app.js`.
 - Not tested in game. Still to come from the sky_phone list: social apps, city and business apps, group chats and voice messages, payphones and company calls, games, radio and DarkChat.
 
+## City apps (1.5.0)
+- **Bills:** staff of `Config.Billing.jobs` (the job being worked) send an invoice to a phone number. The payer pays it from the bank (bank to bank, so it is a neutral `transfer` in rsg-economy; paying needs the biller online) or declines it. Limits: `max` amount, `openPerPlayer` open bills to one person, cooldown. Table `rsg_phone_invoices`, old bills are removed after `keepDays`. Logged to the `phone` Discord channel (`Config.LogBilling`).
+- **Weazel News:** everyone reads; jobs in `Config.News.jobs` and staff with ACE `rsg.admin` publish and delete. The newest `Config.News.keep` articles are kept in `rsg_phone_news`.
+- **DarkChat:** anonymous rooms (`#name`). Each player gets a random alias per room. Messages live only in server memory (last `history` per room, forgotten after `roomIdleMinutes`). Posts are not logged unless `Config.LogDarkChat` is on, and the players are not told, so decide before turning it on.
+- **Maps:** tap a place from `Config.Places` to set a waypoint. The coordinates are guesses: check them in game.
+- Camera and Gallery were removed again in this version (the `rsg_phone_media` table is no longer used and can be dropped).
+
+## Social apps (1.6.0)
+- **Feather:** a text feed separate from Chirp. Posts (`Config.Feather.length` characters), likes (toggle) and replies one level deep, under the player's phone handle. Deleting your own post removes its replies and likes. Posts older than `keepDays` are removed on start. Tables `rsg_phone_feather` and `rsg_phone_feather_likes`. Posts are logged to the `phone` Discord channel (`Config.LogFeather`).
+- **Groups:** chats for several phone numbers (`Config.Groups.maxMembers`, `maxPerPlayer`). Create a group from numbers, add members by number, leave. The last `keep` messages per group are stored, a group with no members is deleted. Online members get a notification (respecting Do Not Disturb and airplane mode). Message text is never logged; only creating a group is. Tables `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`.
+- **No photos, video or voice messages:** the phone has no camera or microphone recording, so the photo and video feeds and voice messages of other phones are not included.
+
+## Linked apps (1.7.0)
+Read-only views of other resources. An app is hidden when its resource is not started. Nothing here changes money, cars or reputation.
+- **Vehicles** (rsg-dealership): your cars with owned or financed status, parked or out, locked state, fuel and condition, the hire purchase balance, time to the next payment and missed payments. A car that is out has a button that marks it on the map (the server gives the position only for your own cars).
+- **Dealership** (rsg-dealership): every model with its current price and stock.
+- **Reputation** (rsg-reputation): your level and points on each track and the perks you qualify for (`Config.Linked.tracks`, `Config.Linked.perks`).
+- **Economy** (rsg-economy): sales tax, income tax, transfer and withdrawal fees, the price multiplier and the treasury.
+- **Casino** (rsg-casino): your chips and their value, and the shared tables with bet limits.
+- Skills is not included: this framework has no rsg-skills resource.
+- Needs the new read-only exports `GetCars` and `GetCatalogue` (rsg-dealership 1.7.0) and `GetChipInfo` and `GetTables` (rsg-casino 1.19.0). Update those resources together with the phone.
+
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and photos and videos taken (`Config.LogMedia`, no picture), and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 
 ## Support
 - https://buymeacoffee.com/rexshack

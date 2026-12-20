@@ -1,39 +1,6 @@
 const root = document.getElementById('phone')
-const S = { unreadBy: {}, labels: {}, init: null, money: {}, view: 'home', params: {}, call: null, clock: '', backgrounds: [], services: false, taxi: false, ui: null, media: false }
+const S = { unreadBy: {}, labels: {}, init: null, money: {}, view: 'home', params: {}, call: null, clock: '', backgrounds: [], services: false, taxi: false, ui: null }
 let callTimer = null
-let gridQueue = Promise.resolve()
-const mediaCache = new Map()
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-
-// Pictures and videos come from the server in chunks (the page cannot load them over http).
-async function loadMedia(item, progress) {
-  if (mediaCache.has(item.id)) return mediaCache.get(item.id)
-  const parts = []
-  let total = 1
-  for (let i = 0; i < total; i++) {
-    let r
-    for (let tries = 0; tries < 4; tries++) {
-      r = await rpc('mediaChunk', item.id, i)
-      if (r.ok) break
-      await sleep(150)
-    }
-    if (!r.ok) throw new Error(r.err)
-    total = r.n
-    const bin = atob(r.data)
-    const arr = new Uint8Array(bin.length)
-    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k)
-    parts.push(arr)
-    if (progress) progress(Math.round(((i + 1) / total) * 100))
-  }
-  const url = URL.createObjectURL(new Blob(parts, { type: item.kind === 'video' ? 'video/webm' : 'image/webp' }))
-  mediaCache.set(item.id, url)
-  return url
-}
-function forgetMedia(id) {
-  if (id !== undefined) { const u = mediaCache.get(id); if (u) URL.revokeObjectURL(u); mediaCache.delete(id); return }
-  for (const u of mediaCache.values()) URL.revokeObjectURL(u)
-  mediaCache.clear()
-}
 
 const t = (key, ...args) => {
   let text = S.labels[key] ?? key
@@ -95,8 +62,6 @@ const APPS = [
   { id: 'chirp', icon: '🐦', color: '#38bdf8' },
   { id: 'services', icon: '🚨', color: '#ef4444' },
   { id: 'taxi', icon: '🚕', color: '#eab308' },
-  { id: 'camera', icon: '📷', color: '#64748b' },
-  { id: 'gallery', icon: '🖼', color: '#a855f7' },
   { id: 'settings', icon: '⚙️', color: '#6b7280' },
 ]
 
@@ -118,8 +83,8 @@ const emptyText = key => h('div', { class: 'muted', text: t(key) })
 const views = {
   home(ui) {
     const badge = { messages: S.init.unreadMessages, mail: S.init.unreadMail }
-    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (!['camera', 'gallery'].includes(a.id) || S.media)).map(a =>
-      h('div', { class: 'app', onclick: () => (a.id === 'taxi' ? post('taxi') : a.id === 'camera' ? post('camera') : go(a.id)) },
+    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
+      h('div', { class: 'app', onclick: () => (a.id === 'taxi' ? post('taxi') : go(a.id)) },
         h('div', { class: 'icon', style: `background:${a.color}`, text: a.icon }),
         h('span', { text: t('app_' + a.id) }),
         badge[a.id] > 0 ? h('div', { class: 'badge', text: String(badge[a.id]) }) : null))))
@@ -313,54 +278,6 @@ const views = {
     }
   },
 
-  async gallery(ui) {
-    const grid = h('div', { class: 'grid3' })
-    const count = h('div', { class: 'muted' })
-    ui.body.append(topbar(t('app_gallery'), 'home', h('button', { class: 'btn small', text: '📷', title: t('app_camera'), 'aria-label': t('app_camera'), onclick: () => post('camera') })), grid, count)
-    const r = await rpc('gallery')
-    if (S.view !== 'gallery') return
-    if (!r.ok) return toast(r.err)
-    S.gallery = r.list
-    if (!r.list.length) return count.replaceChildren(t('no_media'))
-    for (const item of r.list) grid.append(thumb(item))
-    count.textContent = `${r.list.length} / ${r.limit}`
-    function thumb(item) {
-      const cell = h('button', { class: 'cell', 'aria-label': t(item.kind === 'video' ? 'media_video' : 'media_photo') + ' ' + fmtTime(item.created), onclick: () => view(item) })
-      if (item.kind === 'video') {
-        cell.append(h('div', { class: 'thumb ph', text: '▶' }), h('span', { class: 'tag', text: '▶ ' + t('media_video') }))
-      } else {
-        const img = h('img', { class: 'thumb', alt: t('media_photo') })
-        cell.append(img)
-        gridQueue = gridQueue.then(async () => { if (S.view === 'gallery') img.src = await loadMedia(item) }).catch(() => {})
-      }
-      return cell
-    }
-    function view(item) {
-      const screen = root.querySelector('.screen')
-      let confirm = false
-      const holder = h('div', { class: 'sub', text: t('media_loading') })
-      const del = h('button', { class: 'btn red', text: '🗑 ' + t('delete'), onclick: async () => {
-        if (!confirm) { confirm = true; del.textContent = '⚠ ' + t('media_confirm'); return }
-        const d = await rpc('mediaDelete', item.id)
-        if (!d.ok) return toast(d.err)
-        forgetMedia(item.id)
-        overlay.remove()
-        go('gallery')
-      } })
-      const overlay = h('div', { class: 'viewer' }, holder,
-        h('div', { class: 'sub', text: fmtTime(item.created) }),
-        h('div', { class: 'actions' }, del, h('button', { class: 'btn', text: '✕ ' + t('media_close'), onclick: () => overlay.remove() })))
-      screen.append(overlay)
-      gridQueue = gridQueue.then(async () => {
-        try {
-          const url = await loadMedia(item, pct => { holder.textContent = `${t('media_loading')} ${pct}%` })
-          if (!overlay.isConnected) return
-          holder.replaceWith(item.kind === 'video' ? h('video', { src: url, controls: true, autoplay: true, loop: true }) : h('img', { src: url, alt: t('media_photo') }))
-        } catch { holder.textContent = t('err_media_failed') }
-      })
-    }
-  },
-
   settings(ui) {
     const s = S.init.settings
     const handle = h('input', { value: S.init.handle, maxLength: 20 })
@@ -458,12 +375,11 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   switch (data.action) {
     case 'open':
-      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, media: data.media || false, clock: data.clock, view: 'home', params: {}, unlocked: false })
+      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, clock: data.clock, view: 'home', params: {}, unlocked: false })
       root.hidden = false
       draw()
       break
     case 'hide':
-      forgetMedia()
       root.hidden = true
       clearInterval(callTimer)
       break
@@ -490,9 +406,6 @@ window.addEventListener('message', ({ data }) => {
     case 'mail':
       S.init.unreadMail++
       if (S.view === 'home' || S.view === 'mail') draw()
-      break
-    case 'media':
-      if (S.view === 'gallery') go('gallery')
       break
     case 'chirp':
       if (S.view === 'chirp' && S.ui.feed) {

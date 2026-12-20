@@ -2,7 +2,6 @@ local core = exports['rsg-core']
 local profiles, byNumber = {}, {} -- src -> { citizenid, number, settings }; number -> src (cleared on logout: Enhanced reuses server IDs)
 local calls, callOf, stamps, nextCall = {}, {}, {}, 0
 
-local setupMedia
 local function fail(err) return { ok = false, err = err } end
 local function player(src) return core:GetPlayerData(src) end
 
@@ -157,7 +156,6 @@ AddEventHandler('playerDropped', function() cleanup(source) end)
 
 MySQL.ready(function()
     if Config.AutoDatabase then ensureTables() end
-    if setupMedia then setupMedia() end
     for _, id in ipairs(GetPlayers()) do loadProfile(tonumber(id)) end
 end)
 
@@ -182,6 +180,7 @@ Callback.register('init', function(src)
         unreadMessages = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_messages WHERE receiver = ? AND is_read = 0', { p.number }) or 0,
         unreadMail = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_mails WHERE citizenid = ? AND is_read = 0', { p.citizenid }) or 0,
         call = callOf[src] and true or false,
+        linked = PhoneAPI and PhoneAPI.linked and PhoneAPI.linked() or {},
     }
 end)
 
@@ -496,207 +495,5 @@ exports('SendMail', function(target, sender, subject, body)
     return addMail(cid, sender, subject, body) ~= nil
 end)
 
----------------------------------------------------------------- camera and gallery
--- Photos and videos are files in Config.Media.folder, named with a random token and served by this resource over HTTP.
--- The database only holds who owns which file.
-local mediaDir
-local captures, busy = {}, {} -- src -> { id } of an active video; src -> true while a capture is in progress (cleared on logout: Enhanced reuses IDs)
-
-local function mediaNotify(src, key, ...) TriggerClientEvent('rsg-core:client:notify', src, L(key, ...)) end
-
-setupMedia = function()
-    local m = Config.Media
-    if not m.enabled then return end
-    local dir = m.folder
-    if not dir:match('^/') and not dir:match('^%a:') then dir = GetResourcePath(GetCurrentResourceName()) .. '/' .. dir end
-    dir = dir:gsub('\\', '/'):gsub('/+$', '')
-    local probe = io.open(dir .. '/.probe', 'wb')
-    if not probe then
-        return print(('^1[rsg-phone] cannot write to the media folder %s: the camera is off. Create the folder and give the server write access.^0'):format(dir))
-    end
-    probe:close()
-    os.remove(dir .. '/.probe')
-    mediaDir = dir
-    if m.keepDays > 0 then
-        local old = MySQL.query.await('SELECT id, file FROM rsg_phone_media WHERE created < ?', { os.time() - m.keepDays * 86400 })
-        for _, r in ipairs(old) do os.remove(mediaDir .. '/' .. r.file) MySQL.update('DELETE FROM rsg_phone_media WHERE id = ?', { r.id }) end
-    end
-end
-
-local lookup = {}
-do
-    local chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-    for i = 1, #chars do lookup[chars:byte(i)] = i - 1 end
-end
-
-local function b64decode(s)
-    s = (s:gsub('^data:[^,]*,', ''):gsub('[^%w%+/]', ''))
-    local out, n = {}, 0
-    for i = 1, #s, 4 do
-        local a, b, c, d = lookup[s:byte(i)], lookup[s:byte(i + 1)], lookup[s:byte(i + 2)], lookup[s:byte(i + 3)]
-        if not (a and b) then break end
-        local v = a * 262144 + b * 4096 + (c or 0) * 64 + (d or 0)
-        n = n + 1
-        if c and d then out[n] = string.char(v >> 16, (v >> 8) & 255, v & 255)
-        elseif c then out[n] = string.char(v >> 16, (v >> 8) & 255)
-        else out[n] = string.char(v >> 16) end
-    end
-    return table.concat(out)
-end
-
-local function newToken()
-    local t = {}
-    for i = 1, 3 do t[i] = ('%08x'):format(math.random(0, 0x7FFFFFFF) ~ (GetGameTimer() * 2654435761 + i) % 0x7FFFFFFF) end
-    return table.concat(t)
-end
-
-local function saveMedia(src, p, kind, ext, bin)
-    local file = newToken() .. '.' .. ext
-    local f = io.open(mediaDir .. '/' .. file, 'wb')
-    if not f then return mediaNotify(src, 'err_media_failed') end
-    f:write(bin)
-    f:close()
-    local id = MySQL.insert.await('INSERT INTO rsg_phone_media (citizenid, file, kind, bytes, created) VALUES (?, ?, ?, ?, ?)',
-        { p.citizenid, file, kind, #bin, os.time() })
-    if not id then os.remove(mediaDir .. '/' .. file) return mediaNotify(src, 'err_media_failed') end
-    if profiles[src] == p then TriggerClientEvent('rsg-phone:client:mediaSaved', src, { id = id, file = file, kind = kind }) end
-    if Config.LogMedia then
-        exports['rsg-core']:Log('phone', 'media', { src = src, title = kind == 'photo' and 'Photo taken' or 'Video recorded',
-            fields = { { name = 'Size', value = ('%d KB'):format(#bin // 1024) } } })
-    end
-end
-
-local function mediaCount(cid)
-    return MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_media WHERE citizenid = ?', { cid }) or 0
-end
-
-RegisterNetEvent('rsg-phone:server:capture', function(kind)
-    local src = source
-    if kind ~= 'photo' and kind ~= 'video' then return end
-    if not mediaDir then return mediaNotify(src, 'err_media_off') end
-    local p, err = ctx(src)
-    if not p then return mediaNotify(src, err) end
-    if busy[src] or not ready(src, 'media', Config.Media.cooldown) then return mediaNotify(src, 'err_cooldown') end
-    if GetResourceState('screencapture') ~= 'started' then return mediaNotify(src, 'err_media_off') end
-    if mediaCount(p.citizenid) >= Config.Media.maxPerPlayer then return mediaNotify(src, 'err_media_full') end
-    if profiles[src] ~= p then return end
-    local m = Config.Media
-    busy[src] = true
-    local mine = {}
-    busy[src] = mine
-    -- Never leave a player blocked if the client never answers.
-    SetTimeout((kind == 'video' and m.videoSeconds + 30 or 20) * 1000, function() if busy[src] == mine then busy[src] = nil captures[src] = nil end end)
-
-    if kind == 'photo' then
-        exports.screencapture:serverCapture(src, { encoding = 'webp', maxWidth = m.maxWidth, maxHeight = m.maxHeight }, function(data)
-            if busy[src] ~= mine then return end
-            busy[src] = nil
-            if profiles[src] ~= p then return end
-            if type(data) ~= 'string' then return mediaNotify(src, 'err_media_failed') end
-            local bin = b64decode(data)
-            if #bin < 200 or #bin > m.maxPhotoKB * 1024 then return mediaNotify(src, 'err_media_failed') end
-            saveMedia(src, p, 'photo', 'webp', bin)
-        end, 'base64')
-    else
-        local id = exports.screencapture:startVideoCapture(src, { duration = m.videoSeconds, maxWidth = m.maxWidth, maxHeight = m.maxHeight }, function(result)
-            local path = type(result) == 'table' and result.filePath
-            local same = busy[src] == mine
-            if same then busy[src], captures[src] = nil, nil end
-            TriggerClientEvent('rsg-phone:client:recording', src, false)
-            local bin
-            if path then
-                local f = io.open(path, 'rb')
-                if f then bin = f:read('a') f:close() end
-                os.remove(path)
-            end
-            if not same or profiles[src] ~= p then return end
-            if result.status ~= 'success' or not bin or #bin < 1000 or #bin > m.maxVideoMB * 1048576 then return mediaNotify(src, 'err_media_failed') end
-            saveMedia(src, p, 'video', 'webm', bin)
-        end)
-        if not id then busy[src] = nil return mediaNotify(src, 'err_media_failed') end
-        captures[src] = id
-        TriggerClientEvent('rsg-phone:client:recording', src, true, m.videoSeconds)
-    end
-end)
-
-RegisterNetEvent('rsg-phone:server:stopVideo', function()
-    local src = source
-    if captures[src] then
-        local ok, err = pcall(function() exports.screencapture:stopVideoCapture(captures[src]) end)
-        if not ok then print(('^1[rsg-phone] could not stop the video capture: %s^0'):format(err)) end
-    else
-        -- nothing is recording: let the player's camera leave the recording state
-        TriggerClientEvent('rsg-phone:client:recording', src, false)
-    end
-end)
-
-local function mediaLeave(src)
-    if captures[src] then pcall(function() exports.screencapture:stopVideoCapture(captures[src]) end) end
-    captures[src], busy[src] = nil, nil
-end
-AddEventHandler('playerDropped', function() mediaLeave(source) end)
-AddEventHandler('rsg-core:server:playerUnloaded', mediaLeave)
-
-Callback.register('gallery', function(src)
-    local p, err = ctx(src)
-    if not p then return fail(err) end
-    return { ok = true, list = MySQL.query.await('SELECT id, file, kind, created FROM rsg_phone_media WHERE citizenid = ? ORDER BY id DESC LIMIT ?',
-        { p.citizenid, Config.Media.maxPerPlayer }), limit = Config.Media.maxPerPlayer }
-end)
-
-Callback.register('mediaDelete', function(src, id)
-    local p, err = ctx(src)
-    if not p then return fail(err) end
-    id = math.tointeger(id)
-    if not id then return fail('err_invalid') end
-    local row = MySQL.single.await('SELECT file FROM rsg_phone_media WHERE id = ? AND citizenid = ?', { id, p.citizenid })
-    if not row then return fail('err_not_found') end
-    MySQL.update.await('DELETE FROM rsg_phone_media WHERE id = ?', { id })
-    if mediaDir then os.remove(mediaDir .. '/' .. row.file) end
-    return { ok = true }
-end)
-
--- A deleted character leaves no files behind.
-AddEventHandler('rsg-core:server:characterDeleted', function(cid)
-    local rows = MySQL.query.await('SELECT file FROM rsg_phone_media WHERE citizenid = ?', { cid })
-    if mediaDir then for _, r in ipairs(rows or {}) do os.remove(mediaDir .. '/' .. r.file) end end
-    MySQL.update('DELETE FROM rsg_phone_media WHERE citizenid = ?', { cid })
-end)
-
--- The phone page cannot load files over http from the game server (the page is https and the browser upgrades the request),
--- so the Gallery fetches each file from here in chunks and builds the picture or video in the page.
-local function b64encode(str)
-    local chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-    local out, n = {}, 0
-    for k = 1, #str, 3 do
-        local a, b, c = str:byte(k, k + 2)
-        local v = (a << 16) | ((b or 0) << 8) | (c or 0)
-        local c1, c2, c3, c4 = (v >> 18) + 1, ((v >> 12) & 63) + 1, ((v >> 6) & 63) + 1, (v & 63) + 1
-        n = n + 1
-        out[n] = chars:sub(c1, c1) .. chars:sub(c2, c2) .. (b and chars:sub(c3, c3) or '=') .. (c and chars:sub(c4, c4) or '=')
-    end
-    return table.concat(out)
-end
-
-Callback.register('mediaChunk', function(src, id, index)
-    local p, err = ctx(src)
-    if not p then return fail(err) end
-    id, index = math.tointeger(id), math.tointeger(index)
-    if not id or not index or index < 0 or not mediaDir then return fail('err_invalid') end
-    local row = MySQL.single.await('SELECT file, bytes FROM rsg_phone_media WHERE id = ? AND citizenid = ?', { id, p.citizenid })
-    if not row then return fail('err_not_found') end
-    local size = Config.Media.chunkKB * 1024
-    local count = math.max(1, math.ceil(row.bytes / size))
-    if index >= count then return fail('err_invalid') end
-    local f = io.open(mediaDir .. '/' .. row.file, 'rb')
-    if not f then return fail('err_not_found') end
-    f:seek('set', index * size)
-    local data = f:read(size)
-    f:close()
-    if not data then return fail('err_not_found') end
-    return { ok = true, data = b64encode(data), n = count }
-end)
-
-
 -- Shared with server/apps.lua (loaded after this file).
-PhoneAPI = { ctx = ctx, fail = fail, ready = ready, cleanText = cleanText, profiles = profiles }
+PhoneAPI = { ctx = ctx, fail = fail, ready = ready, cleanText = cleanText, cleanNumber = cleanNumber, defaultHandle = defaultHandle, contactName = contactName, hasPhone = hasPhone, profiles = profiles, byNumber = byNumber, player = player }

@@ -56,23 +56,38 @@ Config.LogChirps = true -- chirps are public, so their text is logged
 Config.LogMessages = false -- text messages are private: when on, only who wrote to whom and how long it was is logged, never the text
 Config.LogAlerts = true -- emergency service alerts
 
--- Camera and Gallery: photos and videos are saved as files on your own server and sent to the Gallery through the game. Needs the screencapture resource started before rsg-phone.
-Config.Media = {
-    enabled = true,
-    folder = 'media',           -- relative to this resource, or an absolute path (the folder must already exist and be writable)
-    chunkKB = 150,              -- the Gallery fetches files from the server in pieces of this size
-    maxPerPlayer = 60,          -- photos and videos each character may keep
-    cooldown = 2500,            -- ms between captures
-    maxWidth = 1280, maxHeight = 720,
-    maxPhotoKB = 3000,
-    videoSeconds = 15,          -- longest video; the player can stop earlier
-    maxVideoMB = 25,
-    keepDays = 0,               -- delete media older than this many days on start (0 keeps it forever)
-}
-Config.LogMedia = true -- Discord log: who took a photo or video (never the picture itself)
 
 -- Notes and Calendar
 Config.Notes = { max = 50, titleLength = 60, bodyLength = 2000 }
 Config.Events = { max = 100, titleLength = 60 }
 -- Passcode: 4 digits, stored as a salted hash (add "set rsg_phone_pepper <random text>" to server.cfg for a server wide secret).
 Config.Passcode = { maxTries = 5, waitSeconds = 30 }
+
+-- Billing: these jobs (the job being worked) may send invoices to a player who has a phone number. Money moves bank to bank.
+Config.Billing = { jobs = { 'police', 'ambulance' }, max = 25000, reasonLength = 80, cooldown = 3000, keepDays = 30, openPerPlayer = 3 }
+Config.LogBilling = true
+-- Weazel News: these jobs may publish articles (staff with ACE rsg.admin always may). Everyone can read.
+Config.News = { jobs = { 'reporter' }, keep = 30, cooldown = 30000, titleLength = 80, bodyLength = 1500 }
+-- DarkChat: anonymous rooms kept in memory only (nothing is saved, rooms are forgotten after RoomIdleMinutes without a post).
+Config.DarkChat = { history = 50, length = 200, cooldown = 1000, roomIdleMinutes = 60 }
+Config.LogDarkChat = false -- when on, every DarkChat post is logged with the player (staff moderation); players are not told, so decide before enabling
+-- Maps: places the player can set a waypoint to. Coordinates are guesses: check them in game.
+Config.Places = {
+    { name = 'Legion Square', x = 195.0, y = -934.0 },
+    { name = 'Mission Row Police', x = 441.0, y = -981.0 },
+    { name = 'Pillbox Medical Center', x = 298.5, y = -584.5 },
+    { name = 'Los Santos Airport', x = -1037.0, y = -2737.0 },
+    { name = 'Diamond Casino', x = 935.9, y = 47.0 },
+    { name = 'Sandy Shores', x = 1850.0, y = 3690.0 },
+    { name = 'Paleto Bay', x = -100.0, y = 6420.0 },
+}
+
+-- Feather: a text social feed with likes and replies (separate from Chirp).
+Config.Feather = { length = 200, cooldown = 8000, feed = 40, keepDays = 30 }
+Config.LogFeather = true
+-- Groups: chats for several phone numbers. Message text is never logged (private); only creating a group is.
+Config.Groups = { maxPerPlayer = 15, maxMembers = 12, nameLength = 30, length = 300, keep = 100, history = 50, cooldown = 800 }
+
+-- Linked apps read other resources through their read-only exports and are hidden when that resource is not started.
+-- perks: the rsg-reputation perk names to show in the Reputation app.
+Config.Linked = { perks = { 'blackmarket', 'trader', 'hero', 'deputy' }, tracks = { 'citizen', 'business', 'street', 'law' } }

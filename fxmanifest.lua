@@ -2,12 +2,14 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-phone'
 author 'RexShack'
-version '1.4.0'
+version '1.7.0'
 repository 'https://github.com/Rexshack-FiveM/rsg-phone'
-description 'RSG phone for FiveM for GTA V Enhanced: calls, messages, mail, bank, chirp, services, camera and gallery'
+description 'RSG phone for FiveM for GTA V Enhanced: calls, messages, mail, bank, chirp, services, notes, calendar and more'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua' }
 client_scripts { 'client/main.lua', 'client/apps.lua' }
-server_scripts { '@oxmysql/lib/MySQL.lua', '@rsg-core/shared/economy.lua', 'server/main.lua', 'server/apps.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', '@rsg-core/shared/economy.lua', 'server/main.lua', 'server/apps.lua',
+    'server/social.lua',
+    'server/linked.lua' }
 ui_page 'html/index.html'
 files { 'html/*', 'locales/*.json' }
 dependencies { 'rsg-core', 'rsg-inventory', 'oxmysql' }
