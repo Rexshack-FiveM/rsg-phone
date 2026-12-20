@@ -91,7 +91,7 @@ local function startCamera()
                 help(L(video and 'cam_help_video' or 'cam_help_photo'))
             end
             if IsControlJustPressed(1, 177) then break -- back
-            elseif IsControlJustPressed(1, 27) then front = not front CellFrontCamActivate(front)
+            elseif IsControlJustPressed(1, 27) then front = not front pcall(Citizen.InvokeNative, 0x2491A93618B7D6C9, front and true or false) -- selfie camera (native name differs between builds)
             elseif not recording and (IsControlJustPressed(1, 174) or IsControlJustPressed(1, 175)) then video = not video
             elseif IsControlJustPressed(1, 176) and GetGameTimer() - last > Config.Media.cooldown then
                 last = GetGameTimer()
