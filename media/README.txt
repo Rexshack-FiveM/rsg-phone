@@ -1,1 +1,1 @@
-Photos and videos taken with the phone are saved here (random file names). Back this folder up. Do not put anything else in it.
+No longer used. The phone keeps photos in the database (table rsg_phone_photos); this folder can be deleted.

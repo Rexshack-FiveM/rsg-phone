@@ -91,3 +91,7 @@ Config.Groups = { maxPerPlayer = 15, maxMembers = 12, nameLength = 30, length = 
 -- Linked apps read other resources through their read-only exports and are hidden when that resource is not started.
 -- perks: the rsg-reputation perk names to show in the Reputation app.
 Config.Linked = { perks = { 'blackmarket', 'trader', 'hero', 'deputy' }, tracks = { 'citizen', 'business', 'street', 'law' } }
+
+-- Camera and Gallery (needs rsg-screenshot; the apps are hidden when it is not running). Photos are small pictures kept in the database.
+Config.Camera = { encoding = 'jpg', quality = 0.7, maxWidth = 640, maxHeight = 360, maxKB = 400, maxPerPlayer = 60, cooldown = 4000, page = 6, keepDays = 0 } -- keepDays 0 = keep forever
+Config.LogPhotos = false -- when on, each photo taken is logged (who and when, never the picture)

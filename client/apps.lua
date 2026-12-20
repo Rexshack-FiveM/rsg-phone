@@ -2,7 +2,7 @@
 for _, name in ipairs({ 'lockCheck', 'lockSet', 'notes', 'noteSave', 'noteDelete', 'events', 'eventSave', 'eventDelete',
     'billSend', 'bills', 'billPay', 'billClose', 'news', 'newsPost', 'newsDelete', 'darkJoin', 'darkSend',
     'feather', 'featherThread', 'featherPost', 'featherLike', 'featherDelete', 'groups', 'groupCreate', 'groupThread', 'groupSend', 'groupAdd', 'groupLeave',
-    'vehicles', 'dealership', 'reputation', 'economy', 'casino' }) do
+    'vehicles', 'dealership', 'reputation', 'economy', 'casino', 'gallery', 'photo', 'photoDelete' }) do
     PhoneAllowed[name] = true
 end
 
@@ -69,4 +69,16 @@ RegisterNUICallback('waypointXY', function(data, cb)
         SetNewWaypoint(x + 0.0, y + 0.0)
         exports['rsg-core']:Notify(L('veh_marked'))
     end
+end)
+
+-- Camera app: the shutter asks the server, which has rsg-screenshot take the picture and keep it.
+RegisterNUICallback('shoot', function(_, cb)
+    cb({})
+    PlaySoundFrontend(-1, 'Camera_Shoot', 'Phone_SoundSet_Default', true)
+    TriggerServerEvent('rsg-phone:server:shoot')
+end)
+
+RegisterNetEvent('rsg-phone:client:photo', function(r)
+    r = type(r) == 'table' and r or {}
+    SendNUIMessage({ action = 'photo', ok = r.ok == true, err = r.err, id = r.id })
 end)

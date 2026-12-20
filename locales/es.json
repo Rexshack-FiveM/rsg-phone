@@ -236,5 +236,19 @@
   "game_blackjack": "Blackjack",
   "game_roulette": "Ruleta",
   "game_threecard": "Póker de tres cartas",
-  "err_unavailable": "No disponible en este servidor."
+  "err_unavailable": "No disponible en este servidor.",
+  "app_camera": "Cámara",
+  "app_gallery": "Galería",
+  "cam_hint": "Tu foto muestra lo que hay en la pantalla del juego. Apunta y pulsa el disparador.",
+  "cam_shutter": "Hacer foto",
+  "cam_taking": "Haciendo foto...",
+  "cam_saved": "Foto guardada en tu galería.",
+  "gal_empty": "Aún no hay fotos.",
+  "gal_count": "%s fotos",
+  "gal_delete": "Borrar foto",
+  "gal_confirm": "Pulsa de nuevo para borrar",
+  "gal_newer": "Más nuevas",
+  "gal_older": "Más antiguas",
+  "err_photo_full": "Tu galería está llena. Borra primero una foto.",
+  "err_photo_failed": "No se pudo hacer la foto."
 }

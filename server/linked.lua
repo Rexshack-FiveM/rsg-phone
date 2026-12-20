@@ -5,7 +5,7 @@ local ctx, fail = api.ctx, api.fail
 local function up(name) return GetResourceState(name) == 'started' end
 
 function api.linked()
-    return { vehicles = up('rsg-dealership'), dealership = up('rsg-dealership'), reputation = up('rsg-reputation'), economy = up('rsg-economy'), casino = up('rsg-casino') }
+    return { vehicles = up('rsg-dealership'), dealership = up('rsg-dealership'), reputation = up('rsg-reputation'), economy = up('rsg-economy'), casino = up('rsg-casino'), camera = up('rsg-screenshot') }
 end
 
 -- Calls another resource without letting its error break the phone.

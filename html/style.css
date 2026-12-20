@@ -96,3 +96,18 @@ textarea { resize: none; height: 64px; }
 .screen.light .money .box { background: rgba(0,0,0,.07); }
 .screen.light .toggle .pill { background: #94a3b8; }
 .screen.light .toggle.on .pill { background: #007a5a; }
+/* Camera and Gallery */
+.finder { position: relative; height: 150px; border-radius: 14px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.3); display: grid; place-items: center; text-align: center; padding: 12px; font-size: 12px; opacity: .95; }
+.finder::before, .finder::after { content: ''; position: absolute; width: 18px; height: 18px; border: 3px solid #fff; }
+.finder::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.finder::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+.shutter { display: block; margin: 18px auto 8px; width: 68px; height: 68px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.9); cursor: pointer; padding: 0; }
+.shutter:hover { background: #fff; }
+.shutter:disabled { opacity: .45; cursor: default; }
+.shutter:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.shot { aspect-ratio: 16 / 9; border-radius: 10px; background: rgba(255,255,255,.1); overflow: hidden; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; color: #fff; font-size: 11px; }
+.shot img, .bigshot { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bigshot { height: auto; border-radius: 12px; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; }
+

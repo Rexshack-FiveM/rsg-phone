@@ -1,0 +1,100 @@
+/* Camera and Gallery. Photos are taken by rsg-screenshot (through the server) and kept in the database. Loaded after apps4.js. */
+APPS.splice(APPS.findIndex(a => a.id === 'settings'), 0,
+  { id: 'camera', color: '#334155', needs: 'camera' },
+  { id: 'gallery', color: '#a21caf', needs: 'camera' })
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let shotTimer = null
+
+function finishShot(res) {
+  clearTimeout(shotTimer)
+  root.style.visibility = ''
+  const btn = document.getElementById('shutter')
+  if (btn) btn.disabled = false
+  if (S.view !== 'camera') return
+  const note = document.getElementById('camnote')
+  if (res && res.ok) {
+    if (note) note.textContent = t('cam_saved')
+    toast('cam_saved')
+  } else {
+    if (note) note.textContent = t((res && res.err) || 'err_photo_failed')
+    toast((res && res.err) || 'err_photo_failed')
+  }
+}
+
+window.addEventListener('message', ({ data }) => {
+  if (data.action === 'photo') finishShot(data)
+  else if (data.action === 'open' || data.action === 'hide') { root.style.visibility = ''; clearTimeout(shotTimer) }
+})
+
+views.camera = ui => {
+  const note = h('div', { class: 'muted', id: 'camnote', text: '' })
+  const shutter = h('button', {
+    id: 'shutter', class: 'shutter', title: t('cam_shutter'), 'aria-label': t('cam_shutter'),
+    onclick: async () => {
+      shutter.disabled = true
+      note.textContent = t('cam_taking')
+      // The phone hides for a moment so it never stands in front of the picture.
+      root.style.visibility = 'hidden'
+      await sleep(350)
+      post('shoot')
+      shotTimer = setTimeout(() => finishShot({ ok: false, err: 'err_photo_failed' }), 30000)
+    },
+  })
+  ui.body.append(topbar(t('app_camera'), 'home', h('button', { class: 'btn small', icon: 'gallery', text: t('app_gallery'), onclick: () => go('gallery') })),
+    h('div', { class: 'finder', text: t('cam_hint') }), shutter, note)
+}
+
+views.gallery = async ui => {
+  const mine = S.params
+  const page = mine.page || 1
+  const grid = h('div', { class: 'photos' })
+  const pager = h('div', { class: 'pager' })
+  ui.body.append(topbar(t('app_gallery'), 'home', h('button', { class: 'btn small', icon: 'camera', text: t('app_camera'), onclick: () => go('camera') })), grid, pager)
+  const r = await rpc('gallery', page)
+  if (S.view !== 'gallery' || S.params !== mine) return
+  if (!r.ok) return grid.replaceWith(emptyText(r.err || 'err_generic'))
+  if (!r.list.length) return grid.replaceWith(emptyText('gal_empty'))
+  pager.append(
+    h('button', { class: 'btn small', text: '‹ ' + t('gal_newer'), disabled: r.page <= 1, onclick: () => go('gallery', { page: r.page - 1 }) }),
+    h('span', { text: `${t('gal_count', r.total)} · ${r.page}/${r.pages}` }),
+    h('button', { class: 'btn small', text: t('gal_older') + ' ›', disabled: r.page >= r.pages, onclick: () => go('gallery', { page: r.page + 1 }) }))
+  const tiles = r.list.map(p => {
+    const tile = h('button', { class: 'shot', title: fmtTime(p.created), 'aria-label': fmtTime(p.created), text: '…', onclick: () => go('photo', { id: p.id, page: r.page }) })
+    grid.append(tile)
+    return { p, tile }
+  })
+  // The server answers one photo at a time (it limits how fast a callback can be called), so they load in turn.
+  for (const { p, tile } of tiles) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (S.view !== 'gallery' || S.params !== mine) return
+      const res = await rpc('photo', p.id)
+      if (S.view !== 'gallery' || S.params !== mine) return
+      if (res.ok) { tile.textContent = ''; tile.append(h('img', { src: res.data, alt: fmtTime(p.created) })); break }
+      await sleep(160)
+    }
+  }
+}
+
+views.photo = async ui => {
+  const { id, page } = S.params
+  const box = h('div', { class: 'stack' })
+  let sure = false
+  const del = h('button', {
+    class: 'btn red', icon: 'trash', text: t('gal_delete'),
+    onclick: async () => {
+      if (!sure) { sure = true; del.lastChild.textContent = t('gal_confirm'); return }
+      await rpc('photoDelete', id)
+      if (S.view === 'photo') go('gallery', { page })
+    },
+  })
+  ui.body.append(h('div', { class: 'topbar' }, h('button', { class: 'btn small', text: '‹', title: t('app_gallery'), 'aria-label': t('app_gallery'), onclick: () => go('gallery', { page }) }), h('h2', { text: t('app_gallery') })), box)
+  let r = null
+  for (let attempt = 0; attempt < 4 && !(r && r.ok); attempt++) {
+    r = await rpc('photo', id)
+    if (S.view !== 'photo') return
+    if (!r.ok) await sleep(160)
+  }
+  if (!r || !r.ok) return box.append(emptyText((r && r.err) || 'err_generic'))
+  box.append(h('img', { class: 'bigshot', src: r.data, alt: '' }), del)
+}

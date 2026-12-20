@@ -236,5 +236,19 @@
   "game_blackjack": "Blackjack",
   "game_roulette": "Roulette",
   "game_threecard": "Three Card Poker",
-  "err_unavailable": "Niet beschikbaar op deze server."
+  "err_unavailable": "Niet beschikbaar op deze server.",
+  "app_camera": "Camera",
+  "app_gallery": "Galerij",
+  "cam_hint": "Je foto toont wat er op je spelscherm staat. Richt en druk op de sluiter.",
+  "cam_shutter": "Foto maken",
+  "cam_taking": "Foto maken...",
+  "cam_saved": "Foto opgeslagen in je galerij.",
+  "gal_empty": "Nog geen foto's.",
+  "gal_count": "%s foto's",
+  "gal_delete": "Foto verwijderen",
+  "gal_confirm": "Druk nogmaals om te verwijderen",
+  "gal_newer": "Nieuwer",
+  "gal_older": "Ouder",
+  "err_photo_full": "Je galerij is vol. Verwijder eerst een foto.",
+  "err_photo_failed": "De foto kon niet worden gemaakt."
 }

@@ -236,5 +236,19 @@
   "game_blackjack": "Blackjack",
   "game_roulette": "Roulette",
   "game_threecard": "Three card poker",
-  "err_unavailable": "Not available on this server."
+  "err_unavailable": "Not available on this server.",
+  "app_camera": "Camera",
+  "app_gallery": "Gallery",
+  "cam_hint": "Your photo shows what is on your game screen. Aim, then press the shutter.",
+  "cam_shutter": "Take photo",
+  "cam_taking": "Taking photo...",
+  "cam_saved": "Photo saved to your gallery.",
+  "gal_empty": "No photos yet.",
+  "gal_count": "%s photos",
+  "gal_delete": "Delete photo",
+  "gal_confirm": "Press again to delete",
+  "gal_newer": "Newer",
+  "gal_older": "Older",
+  "err_photo_full": "Your gallery is full. Delete a photo first.",
+  "err_photo_failed": "The photo could not be taken."
 }

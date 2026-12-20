@@ -145,3 +145,11 @@ CREATE TABLE IF NOT EXISTS rsg_phone_group_messages (
     sent INT NOT NULL,
     KEY grp (grp)
 ) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_photos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(12) NOT NULL,
+    data MEDIUMTEXT NOT NULL,
+    created INT NOT NULL,
+    INDEX idx_phone_photos_cid (citizenid)
+) DEFAULT CHARSET=utf8mb4;

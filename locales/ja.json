@@ -236,5 +236,19 @@
   "game_blackjack": "ブラックジャック",
   "game_roulette": "ルーレット",
   "game_threecard": "スリーカードポーカー",
-  "err_unavailable": "このサーバーでは利用できません。"
+  "err_unavailable": "このサーバーでは利用できません。",
+  "app_camera": "カメラ",
+  "app_gallery": "ギャラリー",
+  "cam_hint": "写真にはゲーム画面に映っているものが写ります。構えてシャッターを押してください。",
+  "cam_shutter": "写真を撮る",
+  "cam_taking": "撮影中...",
+  "cam_saved": "写真をギャラリーに保存しました。",
+  "gal_empty": "写真はまだありません。",
+  "gal_count": "%s 枚の写真",
+  "gal_delete": "写真を削除",
+  "gal_confirm": "もう一度押すと削除します",
+  "gal_newer": "新しい順",
+  "gal_older": "古い順",
+  "err_photo_full": "ギャラリーがいっぱいです。先に写真を削除してください。",
+  "err_photo_failed": "写真を撮れませんでした。"
 }

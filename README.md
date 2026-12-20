@@ -9,7 +9,7 @@ A phone for the RSG framework, inspired by the app set of qb-phone (the code is 
 - Needs the `phone` item in rsg-inventory (set `Config.RequireItem = false` to skip that).
 
 ## Install
-1. Requires rsg-core, rsg-inventory, rsg-voice (for calls) and oxmysql. Add `ensure rsg-phone` to server.cfg after them.
+1. Requires rsg-core, rsg-inventory, rsg-voice (for calls) and oxmysql. Add `ensure rsg-phone` to server.cfg after them. rsg-screenshot is optional: with it running the phone gains the Camera and Gallery apps.
 2. Tables are created automatically. `sql/rsg-phone.sql` is the manual option (set `Config.AutoDatabase = false`).
 3. In `rsg-inventory/shared/items.lua` the phone item must open the phone (already done in this framework):
    `phone = { label = 'Phone', weight = 300, stack = 1, use = { consume = 0, event = 'rsg-phone:client:open' }, close = true }`
@@ -41,7 +41,7 @@ Added while bringing rsg-phone closer to sky_phone (written from scratch, no cod
 - **Weazel News:** everyone reads; jobs in `Config.News.jobs` and staff with ACE `rsg.admin` publish and delete. The newest `Config.News.keep` articles are kept in `rsg_phone_news`.
 - **DarkChat:** anonymous rooms (`#name`). Each player gets a random alias per room. Messages live only in server memory (last `history` per room, forgotten after `roomIdleMinutes`). Posts are not logged unless `Config.LogDarkChat` is on, and the players are not told, so decide before turning it on.
 - **Maps:** tap a place from `Config.Places` to set a waypoint. The coordinates are guesses: check them in game.
-- Camera and Gallery were removed again in this version (the `rsg_phone_media` table is no longer used and can be dropped).
+- The old Camera and Gallery were removed in 1.5.0 (the `rsg_phone_media` table is no longer used and can be dropped); a new pair built on rsg-screenshot came in 1.8.0.
 
 ## Social apps (1.6.0)
 - **Feather:** a text feed separate from Chirp. Posts (`Config.Feather.length` characters), likes (toggle) and replies one level deep, under the player's phone handle. Deleting your own post removes its replies and likes. Posts older than `keepDays` are removed on start. Tables `rsg_phone_feather` and `rsg_phone_feather_likes`. Posts are logged to the `phone` Discord channel (`Config.LogFeather`).
@@ -58,12 +58,20 @@ Read-only views of other resources. An app is hidden when its resource is not st
 - Skills is not included: this framework has no rsg-skills resource.
 - Needs the new read-only exports `GetCars` and `GetCatalogue` (rsg-dealership 1.7.0) and `GetChipInfo` and `GetTables` (rsg-casino 1.19.0). Update those resources together with the phone.
 
+## Camera and Gallery (1.8.0)
+- **Needs rsg-screenshot.** Both apps are hidden unless it is started (start it with the rest; the txAdminRecipe does). Nothing here has been tested in game yet.
+- **Camera:** the shutter hides the phone for a moment, then asks the server for a picture. The server has rsg-screenshot take it from that player's game (the picture shows the game screen, not the phone) and saves it. The picture is small on purpose (`Config.Camera`: 640x360, JPEG quality 0.7, about 25 to 60 KB).
+- **Gallery:** newest first, `Config.Camera.page` photos a page. Tap a photo to see it larger or delete it (press delete twice). Photos are private to the character and removed when the character is deleted.
+- **Limits:** `maxPerPlayer` photos (a full gallery must be cleared first), `cooldown` between shots, `maxKB` for one picture, `keepDays` (0 keeps them forever). Table `rsg_phone_photos` holds the pictures as text, so keep the numbers small.
+- **Discord:** photos are private. `Config.LogPhotos` (off by default) logs who took one and when, never the picture, to the `phone` channel.
+- The camera shows what the game is drawing: it does not move the game camera or add a selfie view. Photos cannot yet be sent in a message or posted to Feather.
+
 ## Icons (1.7.1)
 The app tiles and buttons use a built-in outline icon set (`html/icons.js`, SVG drawn on a 24 grid and coloured with the text colour) instead of emoji, so they look the same on every machine. Each app has a solid tile colour (`TILE` in the same file) with a white icon. To add an icon, add its path data to `ICONS`, and for an app a colour to `TILE`. In code, `svgIcon(name, size)` returns the icon, and a button takes `icon: 'name'`.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 
 ## Support
 - https://buymeacoffee.com/rexshack

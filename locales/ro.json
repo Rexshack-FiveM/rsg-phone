@@ -236,5 +236,19 @@
   "game_blackjack": "Blackjack",
   "game_roulette": "Ruletă",
   "game_threecard": "Poker cu trei cărți",
-  "err_unavailable": "Indisponibil pe acest server."
+  "err_unavailable": "Indisponibil pe acest server.",
+  "app_camera": "Cameră",
+  "app_gallery": "Galerie",
+  "cam_hint": "Fotografia arată ce este pe ecranul jocului. Țintește și apasă declanșatorul.",
+  "cam_shutter": "Fă o fotografie",
+  "cam_taking": "Se face fotografia...",
+  "cam_saved": "Fotografia a fost salvată în galerie.",
+  "gal_empty": "Încă nu există fotografii.",
+  "gal_count": "%s fotografii",
+  "gal_delete": "Șterge fotografia",
+  "gal_confirm": "Apasă din nou pentru a șterge",
+  "gal_newer": "Mai noi",
+  "gal_older": "Mai vechi",
+  "err_photo_full": "Galeria este plină. Șterge mai întâi o fotografie.",
+  "err_photo_failed": "Fotografia nu a putut fi făcută."
 }
