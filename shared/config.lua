@@ -70,3 +70,9 @@ Config.Media = {
     keepDays = 0,               -- delete media older than this many days on start (0 keeps it forever)
 }
 Config.LogMedia = true -- Discord log: who took a photo or video (never the picture itself)
+
+-- Notes and Calendar
+Config.Notes = { max = 50, titleLength = 60, bodyLength = 2000 }
+Config.Events = { max = 100, titleLength = 60 }
+-- Passcode: 4 digits, stored as a salted hash (add "set rsg_phone_pepper <random text>" to server.cfg for a server wide secret).
+Config.Passcode = { maxTries = 5, waitSeconds = 30 }

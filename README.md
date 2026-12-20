@@ -31,6 +31,19 @@ Two apps. **Camera** puts the phone camera up (Enter takes a photo, Left/Right s
 - **Discord log:** `media` event (who took a photo or video and its size, never the picture) with `Config.LogMedia`.
 - **Limits:** video recording in screencapture is experimental and untested on FiveM Enhanced. screencapture itself uploads to the server over `http://` from its hidden page; if that fails with 'Failed to fetch', set `protocol 'nui'` in screencapture's `fxmanifest.lua`. Nothing here has been tested in game.
 
+## Phone system and everyday apps (1.4.0)
+Added while bringing rsg-phone closer to sky_phone (written from scratch, no code copied; sky_phone is GPL-3.0).
+- **Lock screen:** a 4 digit passcode, set in Settings. The server stores a salted hash (`set rsg_phone_pepper "random text"` in server.cfg adds a server wide secret), checks every attempt and locks for `Config.Passcode.waitSeconds` after `maxTries` wrong tries. The lock only guards the phone screen; it does not stop the server answering a client that skips the screen.
+- **Notifications:** tap the clock at the top to see the latest 30 (messages, mail, missed calls, transfers, alerts). They are kept while the game runs.
+- **Light mode:** a toggle in Settings.
+- **Notes:** up to `Config.Notes.max` notes per character, saved in `rsg_phone_notes`.
+- **Calendar:** month view with events (title and optional time) saved in `rsg_phone_events`, up to `Config.Events.max`. Dates are real world dates.
+- **Calculator:** plain arithmetic, no scripts evaluated.
+- **Clock:** game time, a stopwatch and a timer (the timer notifies you even when the phone is closed).
+- **Weather:** the current weather and time from rsg-weather (the app says so when rsg-weather is not running).
+- Code layout: `server/apps.lua`, `client/apps.lua` and `html/apps.js` hold these features and use the helpers shared by `main.lua` and `app.js`.
+- Not tested in game. Still to come from the sky_phone list: social apps, city and business apps, group chats and voice messages, payphones and company calls, games, radio and DarkChat.
+
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and photos and videos taken (`Config.LogMedia`, no picture), and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.

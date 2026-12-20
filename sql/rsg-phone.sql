@@ -75,3 +75,21 @@ CREATE TABLE IF NOT EXISTS rsg_phone_media (
     KEY owner (citizenid),
     UNIQUE KEY file (file)
 ) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_notes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(12) NOT NULL,
+    title VARCHAR(60) NOT NULL,
+    body VARCHAR(2000) NOT NULL,
+    updated INT NOT NULL,
+    KEY owner (citizenid)
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(12) NOT NULL,
+    title VARCHAR(60) NOT NULL,
+    day CHAR(10) NOT NULL,
+    at VARCHAR(5) NOT NULL DEFAULT '',
+    KEY owner_day (citizenid, day)
+) DEFAULT CHARSET=utf8mb4;

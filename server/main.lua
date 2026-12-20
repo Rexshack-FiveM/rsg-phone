@@ -176,7 +176,8 @@ Callback.register('init', function(src)
     local settings = p.settings
     return {
         ok = true, number = p.number, handle = settings.handle or defaultHandle(d, p.number),
-        settings = { background = settings.background or 1, dnd = settings.dnd == true, airplane = settings.airplane == true },
+        settings = { background = settings.background or 1, dnd = settings.dnd == true, airplane = settings.airplane == true, theme = settings.theme },
+        locked = settings.lock ~= nil,
         contacts = contacts,
         unreadMessages = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_messages WHERE receiver = ? AND is_read = 0', { p.number }) or 0,
         unreadMail = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_mails WHERE citizenid = ? AND is_read = 0', { p.citizenid }) or 0,
@@ -196,7 +197,8 @@ Callback.register('saveSettings', function(src, s)
         if not s.handle:match('^[%w_]+$') or #s.handle < 3 or #s.handle > 20 then return fail('err_invalid') end
         handle = s.handle
     end
-    p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true }
+    local theme = s.theme == 'light' and 'light' or nil
+    p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true, theme = theme, lock = p.settings.lock }
     MySQL.update('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(p.settings), p.citizenid })
     if p.settings.airplane and callOf[src] then finish(callOf[src], 'hangup') end
     return { ok = true, handle = handle or defaultHandle(d, p.number) }
@@ -695,3 +697,6 @@ Callback.register('mediaChunk', function(src, id, index)
     return { ok = true, data = b64encode(data), n = count }
 end)
 
+
+-- Shared with server/apps.lua (loaded after this file).
+PhoneAPI = { ctx = ctx, fail = fail, ready = ready, cleanText = cleanText, profiles = profiles }

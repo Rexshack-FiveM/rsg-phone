@@ -53,7 +53,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 `/phone` (F1), `/answercall` (Page Up), `/hangupcall` (Page Down). Players can rebind these in the FiveM key settings.
 
 ## Database
-Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_media`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
+Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_media`, `rsg_phone_notes`, `rsg_phone_events`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
 
 ## How calls work
 The server owns the call. A caller can only reach an online player with a phone who is alive, not in airplane mode and not already on a call. When the callee answers, the server puts both in the same rsg-voice call. A call ends on hang up, decline, no answer after `RingSeconds`, logout or leaving the server. Do not disturb silences ringing and message sounds but still shows the notification.
@@ -84,6 +84,19 @@ Two apps. **Camera** puts the phone camera up (Enter takes a photo, Left/Right s
 - **Settings:** `Config.Media` (`enabled`, `folder`, `maxPerPlayer`, `cooldown`, `maxWidth`, `maxHeight`, `maxPhotoKB`, `videoSeconds`, `maxVideoMB`, `chunkKB`, `keepDays`).
 - **Discord log:** `media` event (who took a photo or video and its size, never the picture) with `Config.LogMedia`.
 - **Limits:** video recording in screencapture is experimental and untested on FiveM Enhanced. screencapture itself uploads to the server over `http://` from its hidden page; if that fails with 'Failed to fetch', set `protocol 'nui'` in screencapture's `fxmanifest.lua`. Nothing here has been tested in game.
+
+## Phone system and everyday apps (1.4.0)
+Added while bringing rsg-phone closer to sky_phone (written from scratch, no code copied; sky_phone is GPL-3.0).
+- **Lock screen:** a 4 digit passcode, set in Settings. The server stores a salted hash (`set rsg_phone_pepper "random text"` in server.cfg adds a server wide secret), checks every attempt and locks for `Config.Passcode.waitSeconds` after `maxTries` wrong tries. The lock only guards the phone screen; it does not stop the server answering a client that skips the screen.
+- **Notifications:** tap the clock at the top to see the latest 30 (messages, mail, missed calls, transfers, alerts). They are kept while the game runs.
+- **Light mode:** a toggle in Settings.
+- **Notes:** up to `Config.Notes.max` notes per character, saved in `rsg_phone_notes`.
+- **Calendar:** month view with events (title and optional time) saved in `rsg_phone_events`, up to `Config.Events.max`. Dates are real world dates.
+- **Calculator:** plain arithmetic, no scripts evaluated.
+- **Clock:** game time, a stopwatch and a timer (the timer notifies you even when the phone is closed).
+- **Weather:** the current weather and time from rsg-weather (the app says so when rsg-weather is not running).
+- Code layout: `server/apps.lua`, `client/apps.lua` and `html/apps.js` hold these features and use the helpers shared by `main.lua` and `app.js`.
+- Not tested in game. Still to come from the sky_phone list: social apps, city and business apps, group chats and voice messages, payphones and company calls, games, radio and DarkChat.
 
 ## Changes in 1.2.0
 - `Config.CallCooldown` (3000 ms) slows repeated calling. Deleting a character removes its phone data (profile, contacts, mail, chirps, transactions, calls, messages). The phone keeps push-to-talk working while open.

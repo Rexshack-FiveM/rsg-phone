@@ -368,7 +368,7 @@ const views = {
       const next = { ...s, ...patch, handle: handle.value }
       const r = await rpc('saveSettings', next)
       if (!r.ok) return toast(r.err)
-      Object.assign(s, { background: next.background, dnd: next.dnd, airplane: next.airplane })
+      Object.assign(s, { background: next.background, dnd: next.dnd, airplane: next.airplane, theme: next.theme })
       S.init.handle = r.handle
       if (patch.airplane) S.call = null
       draw()
@@ -383,7 +383,9 @@ const views = {
         h('div', { text: t('background'), style: 'margin-top:8px' }),
         h('div', { class: 'swatches' }, S.backgrounds.map((bg, i) =>
           h('div', { class: 'swatch' + (s.background === i + 1 ? ' on' : ''), style: `background:${bg}`, onclick: () => save({ background: i + 1 }) }))),
-        toggle('dnd', t('do_not_disturb')), toggle('airplane', t('airplane_mode'))))
+        toggle('dnd', t('do_not_disturb')), toggle('airplane', t('airplane_mode')),
+        h('div', { class: 'row toggle' + (s.theme === 'light' ? ' on' : ''), onclick: () => save({ theme: s.theme === 'light' ? 'dark' : 'light' }) },
+          h('div', { text: t('light_mode') }), h('div', { class: 'pill' }))))
   },
 }
 
@@ -456,7 +458,7 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   switch (data.action) {
     case 'open':
-      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, media: data.media || false, clock: data.clock, view: 'home', params: {} })
+      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, media: data.media || false, clock: data.clock, view: 'home', params: {}, unlocked: false })
       root.hidden = false
       draw()
       break

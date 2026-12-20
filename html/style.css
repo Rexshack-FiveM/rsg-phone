@@ -68,3 +68,37 @@ textarea { resize: none; height: 64px; }
 .viewer img, .viewer video { max-width: 100%; max-height: 60%; border-radius: 10px; }
 .viewer .actions { display: flex; gap: 10px; }
 .thumb.ph { display: grid; place-items: center; font-size: 26px; background: #333; }
+
+.lock { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(8,10,14,.97); color: #fff; }
+.lock .big { font-size: 40px; font-weight: 600; }
+.lock .pad { width: 100%; }
+.dots { font-size: 26px; letter-spacing: 8px; min-height: 34px; }
+.calc { font-size: 30px; text-align: right; padding: 10px 6px; min-height: 52px; word-break: break-all; }
+.calcpad .btn { padding: 14px 0; font-size: 18px; }
+.actions2 { display: flex; gap: 8px; margin: 8px 0; }
+.actions2 .btn { flex: 1; }
+.weather { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 40px; }
+.weather .big { font-size: 24px; font-weight: 600; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; margin-bottom: 8px; }
+.cal .wd { opacity: .6; font-size: 11px; padding: 2px 0; }
+.day { border: 2px solid transparent; border-radius: 8px; padding: 6px 0; background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.day.today { border-color: #fff; }
+.day.sel { background: #2563eb; color: #fff; }
+.day:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.screen.light { color: #0b0d12; }
+.screen.light .btn { background: rgba(0,0,0,.1); color: #0b0d12; }
+.screen.light .btn:hover { background: rgba(0,0,0,.18); }
+.screen.light .btn.primary, .screen.light .btn.green, .screen.light .btn.red { color: #fff; }
+.screen.light .btn.primary { background: #2563eb; }
+.screen.light .btn.green { background: #007a5a; }
+.screen.light .btn.red { background: #b84800; }
+.screen.light input, .screen.light textarea { background: rgba(0,0,0,.08); color: #0b0d12; }
+.screen.light .row { background: rgba(0,0,0,.07); }
+.screen.light .row:hover { background: rgba(0,0,0,.13); }
+.screen.light .day { background: rgba(0,0,0,.07); }
+.screen.light .day.today { border-color: #0b0d12; }
+.screen.light .day.sel { background: #2563eb; color: #fff; }
+.screen.light .home-bar div { background: rgba(0,0,0,.5); }
+.screen.light .money .box { background: rgba(0,0,0,.07); }
+.screen.light .toggle .pill { background: #94a3b8; }
+.screen.light .toggle.on .pill { background: #007a5a; }

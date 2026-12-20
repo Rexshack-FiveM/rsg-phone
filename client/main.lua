@@ -219,6 +219,8 @@ local allowed = {
     gallery = true, mediaDelete = true, mediaChunk = true,
 }
 
+PhoneAllowed = allowed
+
 RegisterNUICallback('close', function(_, cb)
     closePhone()
     cb({})
@@ -280,6 +282,7 @@ RegisterNetEvent('rsg-phone:client:callEnded', function(_, reason, wasCallee)
     call = nil
     if old and old.state == 'incoming' and (reason == 'cancelled' or reason == 'no_answer') then
         notify(L('missed_call_from', who(old.name, old.number)))
+        SendNUIMessage({ action = 'notif', text = L('missed_call_from', who(old.name, old.number)) })
     elseif old then
         notify(L(endMessages[reason] or 'call_ended'))
     end
@@ -300,12 +303,14 @@ RegisterKeyMapping('hangupcall', L('key_hangup'), 'keyboard', Config.Keys.hangup
 ---------------------------------------------------------------- other events
 RegisterNetEvent('rsg-phone:client:message', function(data)
     notify(L('message_from', who(data.name, data.from)))
+    SendNUIMessage({ action = 'notif', text = L('message_from', who(data.name, data.from)) })
     if not data.silent then PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true) end
     if isOpen then SendNUIMessage({ action = 'message', message = data }) end
 end)
 
 RegisterNetEvent('rsg-phone:client:mail', function(data)
     notify(L('mail_received', data.sender))
+    SendNUIMessage({ action = 'notif', text = L('mail_received', data.sender) })
     if isOpen then SendNUIMessage({ action = 'mail' }) end
 end)
 
@@ -315,10 +320,12 @@ end)
 
 RegisterNetEvent('rsg-phone:client:transfer', function(data)
     notify(L('transfer_received', data.amount, who(data.name, data.from)))
+    SendNUIMessage({ action = 'notif', text = L('transfer_received', data.amount, who(data.name, data.from)) })
 end)
 
 RegisterNetEvent('rsg-phone:client:alert', function(data)
     notify(L('alert_received', format(data.from), data.text))
+    SendNUIMessage({ action = 'notif', text = L('alert_received', format(data.from), data.text) })
     SetNewWaypoint(data.x + 0.0, data.y + 0.0)
 end)
 
