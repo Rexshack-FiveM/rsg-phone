@@ -45,13 +45,14 @@ local function hasPhone(src)
     return ok and (count or 0) > 0
 end
 
--- Returns profile, data, or nil and an error key.
+-- Returns the profile, or nil and an error key. Callers that need the character record read it themselves with player(src):
+-- it is a copy of the whole record, so the checks here use the cheap IsDead export instead.
 local function ctx(src)
-    local p, d = profiles[src], player(src)
-    if not p or not d then return nil, 'err_invalid' end
-    if d.metadata.dead then return nil, 'err_dead' end
+    local p, dead = profiles[src], core:IsDead(src)
+    if not p or dead == nil then return nil, 'err_invalid' end
+    if dead then return nil, 'err_dead' end
     if not hasPhone(src) then return nil, 'no_phone' end
-    return p, d
+    return p
 end
 
 local function defaultHandle(d, number)
@@ -141,6 +142,15 @@ local function cleanup(src)
 end
 
 AddEventHandler('rsg-core:server:playerLoaded', function(src) loadProfile(src) end)
+
+-- A deleted character gives its number back and leaves nothing behind.
+AddEventHandler('rsg-core:server:characterDeleted', function(cid)
+    local number = MySQL.scalar.await('SELECT phone FROM rsg_phone_profiles WHERE citizenid = ?', { cid })
+    if number then MySQL.update('DELETE FROM rsg_phone_messages WHERE sender = ? OR receiver = ?', { number, number }) end
+    for _, t in ipairs({ 'profiles', 'contacts', 'mails', 'chirps', 'transactions', 'calls' }) do
+        MySQL.update('DELETE FROM rsg_phone_' .. t .. ' WHERE citizenid = ?', { cid })
+    end
+end)
 AddEventHandler('rsg-core:server:playerUnloaded', cleanup)
 AddEventHandler('playerDropped', function() cleanup(source) end)
 
@@ -156,8 +166,10 @@ end)
 
 ---------------------------------------------------------------- session
 Callback.register('init', function(src)
-    local p, d = ctx(src)
-    if not p then return fail(d) end
+    local p, err = ctx(src)
+    if not p then return fail(err) end
+    local d = player(src)
+    if not d then return fail('err_invalid') end
     local contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid })
     local settings = p.settings
     return {
@@ -171,9 +183,10 @@ Callback.register('init', function(src)
 end)
 
 Callback.register('saveSettings', function(src, s)
-    local p, d = ctx(src)
-    if not p then return fail(d) end
-    if type(s) ~= 'table' then return fail('err_invalid') end
+    local p, err = ctx(src)
+    if not p then return fail(err) end
+    local d = player(src)
+    if not d or type(s) ~= 'table' then return fail('err_invalid') end
     local bg = math.tointeger(s.background)
     if not bg or bg < 1 or bg > #Config.Backgrounds then bg = p.settings.background or 1 end
     local handle
@@ -218,17 +231,19 @@ Callback.register('history', function(src)
 end)
 
 Callback.register('call', function(src, number)
-    local p, d = ctx(src)
-    if not p then return fail(d) end
+    local p, err = ctx(src)
+    if not p then return fail(err) end
     if p.settings.airplane then return fail('err_airplane') end
     number = cleanNumber(number)
     if not number then return fail('err_invalid') end
     if number == p.number then return fail('err_self') end
     if callOf[src] then return fail('err_busy') end
+    -- Every call writes two history rows and rings someone, so repeated calling is slowed down.
+    if not ready(src, 'call', Config.CallCooldown) then return fail('err_cooldown') end
     local target = byNumber[number]
     local tp = target and profiles[target]
-    local td = tp and player(target)
-    if not tp or not td or tp.settings.airplane or td.metadata.dead or not hasPhone(target) then return fail('call_unavailable') end
+    local tdead = tp and core:IsDead(target)
+    if not tp or tdead ~= false or tp.settings.airplane or not hasPhone(target) then return fail('call_unavailable') end
     if callOf[target] then return fail('call_busy') end
     nextCall = nextCall + 1
     local id = nextCall
@@ -347,8 +362,10 @@ end)
 
 ---------------------------------------------------------------- bank
 Callback.register('transfer', function(src, number, amount)
-    local p, d = ctx(src)
-    if not p then return fail(d) end
+    local p, err = ctx(src)
+    if not p then return fail(err) end
+    local d = player(src)
+    if not d then return fail('err_invalid') end
     if p.settings.airplane then return fail('err_airplane') end
     number, amount = cleanNumber(number), math.tointeger(tonumber(amount))
     if not number or not amount or amount < 1 or amount > Config.TransferMax then return fail('err_invalid') end
@@ -392,12 +409,14 @@ Callback.register('chirps', function(src)
 end)
 
 Callback.register('chirpPost', function(src, body)
-    local p, d = ctx(src)
-    if not p then return fail(d) end
+    local p, err = ctx(src)
+    if not p then return fail(err) end
     if p.settings.airplane then return fail('err_airplane') end
     body = cleanText(body, Config.ChirpLength)
     if not body then return fail('err_invalid') end
     if not ready(src, 'chirp', Config.ChirpCooldown) then return fail('err_cooldown') end
+    local d = player(src)
+    if not d then return fail('err_invalid') end
     local handle, now = p.settings.handle or defaultHandle(d, p.number), os.time()
     local id = MySQL.insert.await('INSERT INTO rsg_phone_chirps (citizenid, handle, body, created) VALUES (?, ?, ?, ?)', { p.citizenid, handle, body, now })
     for other, op in pairs(profiles) do
@@ -424,8 +443,8 @@ end)
 local function onJob(job)
     local list = {}
     for src in pairs(profiles) do
-        local d = player(src)
-        if d and d.job and d.job.name == job and not d.metadata.dead and hasPhone(src) then list[#list + 1] = src end
+        local j = core:GetJob(src)
+        if j and j.name == job and core:IsDead(src) == false and hasPhone(src) then list[#list + 1] = src end
     end
     return list
 end

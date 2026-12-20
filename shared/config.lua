@@ -11,6 +11,7 @@ Config.NumberPrefix = '555'
 Config.NumberDigits = 7
 
 Config.RingSeconds = 25 -- unanswered calls end after this
+Config.CallCooldown = 3000 -- ms before the same player may place another call (stops call spam)
 Config.CallKeepDays = 30 -- call history older than this is deleted on start
 Config.HistoryLimit = 30
 Config.MaxContacts = 100

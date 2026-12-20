@@ -55,9 +55,21 @@ local function pose()
 end
 
 ---------------------------------------------------------------- opening and closing
+-- Keeps push-to-talk working while the screen has the mouse: the game ignores every other control meanwhile.
+local function holdControls()
+    CreateThread(function()
+        while isOpen do
+            DisableAllControlActions(0)
+            EnableControlAction(0, 249, true) -- push to talk
+            Wait(0)
+        end
+    end)
+end
+
 local function closePhone()
     if not isOpen then return end
     isOpen = false
+    SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'hide' })
     CreateThread(pose)
@@ -72,6 +84,8 @@ local function openPhone()
     end
     isOpen = true
     SetNuiFocus(true, true)
+    SetNuiFocusKeepInput(true)
+    holdControls()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
         call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started',
@@ -214,7 +228,7 @@ end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
-    if isOpen then SetNuiFocus(false, false) end
+    if isOpen then SetNuiFocusKeepInput(false) SetNuiFocus(false, false) end
     local ped = PlayerPedId()
     StopAnimTask(ped, 'cellphone@', 'cellphone_text_read_base', 1.0)
     StopAnimTask(ped, 'cellphone@', 'cellphone_call_listen_base', 1.0)

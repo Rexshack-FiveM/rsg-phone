@@ -16,6 +16,7 @@ function h(tag, props, ...kids) {
     else if (k === 'text') el.textContent = v
     else if (k === 'style') el.style.cssText = v
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
+    else if (k.includes('-')) el.setAttribute(k, v)
     else el[k] = v
   }
   for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid)
@@ -99,7 +100,7 @@ const views = {
       keys.map(k => h('button', { class: 'btn', text: k, onclick: () => set(number + k) })),
       h('button', { class: 'btn', text: '⌫', onclick: () => set(number.slice(0, -1)) }),
       h('button', { class: 'btn', text: '0', onclick: () => set(number + '0') }),
-      h('button', { class: 'btn green', text: '📞', onclick: () => startCall(number) }))
+      h('button', { class: 'btn green', text: '📞', title: t('app_phone'), 'aria-label': t('app_phone'), onclick: () => startCall(number) }))
     const recents = h('div')
     ui.body.append(topbar(t('app_phone'), 'home'), display, pad, h('h2', { text: t('recents') }), recents)
     const r = await rpc('history')
@@ -347,8 +348,8 @@ function drawCall() {
   if (c.state === 'active' && !c.started) c.started = Date.now()
   status.textContent = label()
   if (c.state === 'active') callTimer = setInterval(() => { status.textContent = label() }, 1000)
-  const hang = h('button', { class: 'btn red', text: t(c.state === 'incoming' ? 'decline' : 'hang_up'), onclick: () => rpc('hangup') })
-  const actions = h('div', { class: 'actions' }, c.state === 'incoming' ? h('button', { class: 'btn green', text: t('answer'), onclick: () => rpc('answer') }) : null, hang)
+  const hang = h('button', { class: 'btn red', text: '✕ ' + t(c.state === 'incoming' ? 'decline' : 'hang_up'), onclick: () => rpc('hangup') })
+  const actions = h('div', { class: 'actions' }, c.state === 'incoming' ? h('button', { class: 'btn green', text: '✓ ' + t('answer'), onclick: () => rpc('answer') }) : null, hang)
   screen.append(h('div', { class: 'callview' }, h('div', { style: 'font-size:48px', text: '📞' }),
     h('div', { class: 'big', text: c.name || fmtNum(c.number) }), c.name ? h('div', { class: 'sub', text: fmtNum(c.number) }) : null, status, actions))
 }

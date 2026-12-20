@@ -75,3 +75,9 @@ en, de, el, es, fr, ja, nl, pl, pt-br, ro
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 Entries are embeds with the player, character, job, Discord mention, license and position. Use `/webhooktest phone` to check it. See the rsg-core DOCS.md for every option.
+
+## Changes in 1.2.0
+- `Config.CallCooldown` (3000 ms) slows repeated calling. Deleting a character removes its phone data (profile, contacts, mail, chirps, transactions, calls, messages). The phone keeps push-to-talk working while open.
+
+## Colour blindness
+The green and red buttons use a bluish green (`#007a5a`) and a vermillion (`#b84800`) that stay apart for red-green colour blindness and give white text at least 4.5:1 contrast. Answer and decline/hang up also carry a check or cross symbol and a text label, unread rows carry a dot, and the call button has an accessible name, so nothing depends on colour alone.

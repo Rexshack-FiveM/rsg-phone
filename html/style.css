@@ -14,8 +14,10 @@ h2 { margin: 6px 0 12px; font-size: 20px; }
 .btn { border: 0; border-radius: 10px; padding: 8px 12px; background: rgba(255,255,255,.14); color: #fff; font: inherit; cursor: pointer; }
 .btn:hover { background: rgba(255,255,255,.24); }
 .btn.primary { background: #2563eb; }
-.btn.green { background: #16a34a; }
-.btn.red { background: #dc2626; }
+.btn.green { background: #007a5a; } /* bluish green and vermillion (Okabe-Ito family): stay apart for red-green colour blindness, white text 4.5:1 or better */
+.btn.red { background: #b84800; }
+.btn.green, .btn.red { font-weight: 600; border: 2px solid rgba(255,255,255,.35); }
+.btn:focus-visible, .row:focus-visible, .app:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .btn.small { padding: 4px 9px; font-size: 12px; }
 input, textarea { width: 100%; border: 0; outline: 0; border-radius: 10px; padding: 9px 11px; background: rgba(255,255,255,.12); color: #fff; font: inherit; user-select: text; }
 textarea { resize: none; height: 64px; }
@@ -29,6 +31,7 @@ textarea { resize: none; height: 64px; }
 .row .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .sub { opacity: .65; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row.unread .title { color: #60a5fa; }
+.row.unread .title::before { content: '\25CF\00a0'; } /* a dot as well as the colour: unread is not shown by colour alone */
 .muted { opacity: .6; text-align: center; margin: 24px 0; }
 .dial { font-size: 24px; text-align: center; min-height: 36px; letter-spacing: 1px; margin: 10px 0; }
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -49,7 +52,7 @@ textarea { resize: none; height: 64px; }
 .toggle { justify-content: space-between; }
 .toggle .pill { width: 38px; height: 22px; border-radius: 11px; background: #444; position: relative; }
 .toggle .pill::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px; background: #fff; transition: left .15s; }
-.toggle.on .pill { background: #16a34a; }
+.toggle.on .pill { background: #007a5a; }
 .toggle.on .pill::after { left: 18px; }
 .toast { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 8px 14px; border-radius: 12px; background: rgba(0,0,0,.85); z-index: 5; font-size: 12px; white-space: nowrap; }
 .callview { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(8,10,14,.96); }
