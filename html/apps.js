@@ -190,7 +190,7 @@ views.calculator = ui => {
     ['7', '8', '9'].map(d => btn(d, () => num(d))), btn('×', () => operate('×'), 'primary'),
     ['4', '5', '6'].map(d => btn(d, () => num(d))), btn('−', () => operate('−'), 'primary'),
     ['1', '2', '3'].map(d => btn(d, () => num(d))), btn('+', () => operate('+'), 'primary'),
-    btn('0', () => num('0')), btn('.', dot), h('div'), btn('=', equals, 'green')))
+    h('button', { class: 'btn', style: 'grid-column: span 2', text: '0', onclick: () => num('0') }), btn('.', dot), btn('=', equals, 'green')))
 }
 
 /* ------------------------------------------------------------ Clock: game time, stopwatch, timer */

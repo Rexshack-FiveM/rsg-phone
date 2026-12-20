@@ -67,6 +67,7 @@ textarea { resize: none; height: 64px; }
 .lock .pad { width: 100%; }
 .dots { font-size: 26px; letter-spacing: 8px; min-height: 34px; }
 .calc { font-size: 30px; text-align: right; padding: 10px 6px; min-height: 52px; word-break: break-all; }
+.calcpad { grid-template-columns: repeat(4, 1fr); }
 .calcpad .btn { padding: 14px 0; font-size: 18px; }
 .actions2 { display: flex; gap: 8px; margin: 8px 0; }
 .actions2 .btn { flex: 1; }
