@@ -64,29 +64,49 @@ local function help(text)
     EndTextCommandDisplayHelp(0, false, false, -1)
 end
 
+-- The picture is taken from the game view, so the camera is a scripted camera at the character's head: what the player
+-- sees through it is what the server captures. Mouse (or right stick) looks around, mouse wheel zooms, Up flips to a selfie.
 local function startCamera()
     if camActive then return end
     camActive = true
     local video, front, last = false, false, 0
-    CreateMobilePhone(1)
-    CellCamActivate(true, true)
+    local ped = PlayerPedId()
+    local rot = GetGameplayCamRot(2)
+    local pitch, yaw, fov = math.max(-60.0, math.min(60.0, rot.x)), rot.z, 55.0
+    local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', GetEntityCoords(ped), rot.x, 0.0, rot.z, fov, true, 2)
+    SetCamActive(cam, true)
+    RenderScriptCams(true, false, 0, true, true)
     CreateThread(function()
         while camActive do
+            ped = PlayerPedId()
             local dead = player and player.metadata and player.metadata.dead
             if dead or IsPauseMenuActive() then break end
-            DisableControlAction(0, 24, true) -- no punching while the camera is up
-            DisableControlAction(0, 25, true)
+            DisableAllControlActions(0)
+            EnableControlAction(0, 249, true) -- push to talk
             HideHudAndRadarThisFrame()
             HideHudComponentThisFrame(6) HideHudComponentThisFrame(7) HideHudComponentThisFrame(8) HideHudComponentThisFrame(9) HideHudComponentThisFrame(19)
-            if recording then
-                help(L('cam_recording'))
+            -- look
+            yaw = yaw - GetDisabledControlNormal(0, 1) * 6.0
+            pitch = math.max(-70.0, math.min(70.0, pitch - GetDisabledControlNormal(0, 2) * 6.0))
+            if IsDisabledControlJustPressed(0, 241) then fov = math.max(20.0, fov - 5.0) end
+            if IsDisabledControlJustPressed(0, 242) then fov = math.min(75.0, fov + 5.0) end
+            if not IsPedInAnyVehicle(ped, false) then SetEntityHeading(ped, yaw % 360.0) end
+            local head = GetPedBoneCoords(ped, 31086, 0.0, 0.0, 0.0)
+            local h = math.rad(yaw)
+            local fx, fy = -math.sin(h), math.cos(h)
+            if front then
+                SetCamCoord(cam, head.x + fx * 0.9, head.y + fy * 0.9, head.z + 0.05)
+                SetCamRot(cam, -pitch * 0.5, 0.0, yaw + 180.0, 2)
             else
-                help(L(video and 'cam_help_video' or 'cam_help_photo'))
+                SetCamCoord(cam, head.x + fx * 0.15, head.y + fy * 0.15, head.z + 0.08)
+                SetCamRot(cam, pitch, 0.0, yaw, 2)
             end
-            if IsControlJustPressed(1, 177) then break -- back
-            elseif IsControlJustPressed(1, 27) then front = not front pcall(Citizen.InvokeNative, 0x2491A93618B7D6C9, front and true or false) -- selfie camera (native name differs between builds)
-            elseif not recording and (IsControlJustPressed(1, 174) or IsControlJustPressed(1, 175)) then video = not video
-            elseif IsControlJustPressed(1, 176) then
+            SetCamFov(cam, fov)
+            help(L(recording and 'cam_recording' or (video and 'cam_help_video' or 'cam_help_photo')))
+            if IsDisabledControlJustPressed(0, 177) then break -- back
+            elseif IsDisabledControlJustPressed(0, 27) then front = not front
+            elseif not recording and (IsDisabledControlJustPressed(0, 174) or IsDisabledControlJustPressed(0, 175)) then video = not video
+            elseif IsDisabledControlJustPressed(0, 176) then
                 -- stopping is never held back by the capture cooldown
                 if recording then
                     if GetGameTimer() - last > 400 then
@@ -102,8 +122,8 @@ local function startCamera()
             Wait(0)
         end
         if recording then TriggerServerEvent('rsg-phone:server:stopVideo') end
-        DestroyMobilePhone()
-        CellCamActivate(false, false)
+        RenderScriptCams(false, false, 0, true, true)
+        DestroyCam(cam, false)
         camActive = false
         Wait(300)
         openPhone()
@@ -309,5 +329,5 @@ AddEventHandler('onResourceStop', function(res)
     StopAnimTask(ped, 'cellphone@', 'cellphone_text_read_base', 1.0)
     StopAnimTask(ped, 'cellphone@', 'cellphone_call_listen_base', 1.0)
     removeProp()
-    if camActive then DestroyMobilePhone() CellCamActivate(false, false) end
+    if camActive then RenderScriptCams(false, false, 0, true, true) end
 end)
