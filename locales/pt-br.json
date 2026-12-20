@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: iniciar vídeo   Esquerda/Direita: modo foto   Cima: virar câmera   Backspace: fechar",
   "cam_recording": "Gravando... Enter: parar",
   "cam_saved_photo": "Foto salva",
-  "cam_saved_video": "Vídeo salvo"
+  "cam_saved_video": "Vídeo salvo",
+  "media_loading": "Carregando..."
 }

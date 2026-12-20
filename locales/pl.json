@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: zacznij film   Lewo/Prawo: tryb zdjęcia   Góra: zmień kamerę   Backspace: zamknij",
   "cam_recording": "Nagrywanie... Enter: zatrzymaj",
   "cam_saved_photo": "Zdjęcie zapisane",
-  "cam_saved_video": "Film zapisany"
+  "cam_saved_video": "Film zapisany",
+  "media_loading": "Ładowanie..."
 }

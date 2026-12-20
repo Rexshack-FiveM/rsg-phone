@@ -1,6 +1,39 @@
 const root = document.getElementById('phone')
 const S = { unreadBy: {}, labels: {}, init: null, money: {}, view: 'home', params: {}, call: null, clock: '', backgrounds: [], services: false, taxi: false, ui: null, media: false }
 let callTimer = null
+let gridQueue = Promise.resolve()
+const mediaCache = new Map()
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+// Pictures and videos come from the server in chunks (the page cannot load them over http).
+async function loadMedia(item, progress) {
+  if (mediaCache.has(item.id)) return mediaCache.get(item.id)
+  const parts = []
+  let total = 1
+  for (let i = 0; i < total; i++) {
+    let r
+    for (let tries = 0; tries < 4; tries++) {
+      r = await rpc('mediaChunk', item.id, i)
+      if (r.ok) break
+      await sleep(150)
+    }
+    if (!r.ok) throw new Error(r.err)
+    total = r.n
+    const bin = atob(r.data)
+    const arr = new Uint8Array(bin.length)
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k)
+    parts.push(arr)
+    if (progress) progress(Math.round(((i + 1) / total) * 100))
+  }
+  const url = URL.createObjectURL(new Blob(parts, { type: item.kind === 'video' ? 'video/webm' : 'image/webp' }))
+  mediaCache.set(item.id, url)
+  return url
+}
+function forgetMedia(id) {
+  if (id !== undefined) { const u = mediaCache.get(id); if (u) URL.revokeObjectURL(u); mediaCache.delete(id); return }
+  for (const u of mediaCache.values()) URL.revokeObjectURL(u)
+  mediaCache.clear()
+}
 
 const t = (key, ...args) => {
   let text = S.labels[key] ?? key
@@ -292,29 +325,39 @@ const views = {
     for (const item of r.list) grid.append(thumb(item))
     count.textContent = `${r.list.length} / ${r.limit}`
     function thumb(item) {
-      const url = S.media + item.file
-      const media = item.kind === 'video'
-        ? h('video', { src: url, preload: 'metadata', muted: true, class: 'thumb' })
-        : h('img', { src: url, class: 'thumb', alt: t('app_gallery') })
-      return h('button', { class: 'cell', 'aria-label': t(item.kind === 'video' ? 'media_video' : 'media_photo') + ' ' + fmtTime(item.created), onclick: () => view(item) },
-        media, item.kind === 'video' ? h('span', { class: 'tag', text: '▶ ' + t('media_video') }) : null)
+      const cell = h('button', { class: 'cell', 'aria-label': t(item.kind === 'video' ? 'media_video' : 'media_photo') + ' ' + fmtTime(item.created), onclick: () => view(item) })
+      if (item.kind === 'video') {
+        cell.append(h('div', { class: 'thumb ph', text: '▶' }), h('span', { class: 'tag', text: '▶ ' + t('media_video') }))
+      } else {
+        const img = h('img', { class: 'thumb', alt: t('media_photo') })
+        cell.append(img)
+        gridQueue = gridQueue.then(async () => { if (S.view === 'gallery') img.src = await loadMedia(item) }).catch(() => {})
+      }
+      return cell
     }
     function view(item) {
-      const url = S.media + item.file
       const screen = root.querySelector('.screen')
       let confirm = false
+      const holder = h('div', { class: 'sub', text: t('media_loading') })
       const del = h('button', { class: 'btn red', text: '🗑 ' + t('delete'), onclick: async () => {
         if (!confirm) { confirm = true; del.textContent = '⚠ ' + t('media_confirm'); return }
         const d = await rpc('mediaDelete', item.id)
         if (!d.ok) return toast(d.err)
+        forgetMedia(item.id)
         overlay.remove()
         go('gallery')
       } })
-      const overlay = h('div', { class: 'viewer' },
-        item.kind === 'video' ? h('video', { src: url, controls: true, autoplay: true, loop: true }) : h('img', { src: url, alt: t('app_gallery') }),
+      const overlay = h('div', { class: 'viewer' }, holder,
         h('div', { class: 'sub', text: fmtTime(item.created) }),
         h('div', { class: 'actions' }, del, h('button', { class: 'btn', text: '✕ ' + t('media_close'), onclick: () => overlay.remove() })))
       screen.append(overlay)
+      gridQueue = gridQueue.then(async () => {
+        try {
+          const url = await loadMedia(item, pct => { holder.textContent = `${t('media_loading')} ${pct}%` })
+          if (!overlay.isConnected) return
+          holder.replaceWith(item.kind === 'video' ? h('video', { src: url, controls: true, autoplay: true, loop: true }) : h('img', { src: url, alt: t('media_photo') }))
+        } catch { holder.textContent = t('err_media_failed') }
+      })
     }
   },
 
@@ -418,6 +461,7 @@ window.addEventListener('message', ({ data }) => {
       draw()
       break
     case 'hide':
+      forgetMedia()
       root.hidden = true
       clearInterval(callTimer)
       break

@@ -94,5 +94,6 @@
   "cam_help_video": "Entrée : lancer la vidéo   Gauche/Droite : mode photo   Haut : changer de caméra   Retour arrière : fermer",
   "cam_recording": "Enregistrement... Entrée : arrêter",
   "cam_saved_photo": "Photo enregistrée",
-  "cam_saved_video": "Vidéo enregistrée"
+  "cam_saved_video": "Vidéo enregistrée",
+  "media_loading": "Chargement..."
 }

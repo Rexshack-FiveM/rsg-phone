@@ -655,18 +655,37 @@ AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     MySQL.update('DELETE FROM rsg_phone_media WHERE citizenid = ?', { cid })
 end)
 
--- Serves GET /media/<token>.webp|webm. Only names this resource made (hex token + known extension) are ever read.
-local mime = { webp = 'image/webp', webm = 'video/webm' }
-SetHttpHandler(function(req, res)
-    local name, ext = tostring(req.path or ''):match('^/media/(%x+)%.(%a+)$')
-    if req.method ~= 'GET' or not name or #name ~= 24 or not mime[ext] or not mediaDir then
-        res.writeHead(404, {}) return res.send('')
+-- The phone page cannot load files over http from the game server (the page is https and the browser upgrades the request),
+-- so the Gallery fetches each file from here in chunks and builds the picture or video in the page.
+local function b64encode(str)
+    local chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+    local out, n = {}, 0
+    for k = 1, #str, 3 do
+        local a, b, c = str:byte(k, k + 2)
+        local v = (a << 16) | ((b or 0) << 8) | (c or 0)
+        local c1, c2, c3, c4 = (v >> 18) + 1, ((v >> 12) & 63) + 1, ((v >> 6) & 63) + 1, (v & 63) + 1
+        n = n + 1
+        out[n] = chars:sub(c1, c1) .. chars:sub(c2, c2) .. (b and chars:sub(c3, c3) or '=') .. (c and chars:sub(c4, c4) or '=')
     end
-    local f = io.open(mediaDir .. '/' .. name .. '.' .. ext, 'rb')
-    if not f then res.writeHead(404, {}) return res.send('') end
-    local data = f:read('a')
+    return table.concat(out)
+end
+
+Callback.register('mediaChunk', function(src, id, index)
+    local p, err = ctx(src)
+    if not p then return fail(err) end
+    id, index = math.tointeger(id), math.tointeger(index)
+    if not id or not index or index < 0 or not mediaDir then return fail('err_invalid') end
+    local row = MySQL.single.await('SELECT file, bytes FROM rsg_phone_media WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    if not row then return fail('err_not_found') end
+    local size = Config.Media.chunkKB * 1024
+    local count = math.max(1, math.ceil(row.bytes / size))
+    if index >= count then return fail('err_invalid') end
+    local f = io.open(mediaDir .. '/' .. row.file, 'rb')
+    if not f then return fail('err_not_found') end
+    f:seek('set', index * size)
+    local data = f:read(size)
     f:close()
-    res.writeHead(200, { ['Content-Type'] = mime[ext], ['Cache-Control'] = 'private, max-age=86400', ['Access-Control-Allow-Origin'] = '*' })
-    res.send(data)
+    if not data then return fail('err_not_found') end
+    return { ok = true, data = b64encode(data), n = count }
 end)
 

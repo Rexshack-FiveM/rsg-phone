@@ -58,13 +58,6 @@ end
 local openPhone, closePhone
 local camActive, recording = false, false
 
--- Where the gallery loads files from: the server address the player joined unless Config.Media.baseUrl is set.
-local function mediaBase()
-    if not Config.Media.enabled then return false end
-    if Config.Media.baseUrl ~= '' then return Config.Media.baseUrl:gsub('/*$', '/') end
-    return ('http://%s/%s/media/'):format(GetCurrentServerEndpoint(), GetCurrentResourceName())
-end
-
 local function help(text)
     BeginTextCommandDisplayHelp('STRING')
     AddTextComponentSubstringPlayerName(text)
@@ -166,7 +159,7 @@ function openPhone()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
         call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started',
-        clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()), media = mediaBase(),
+        clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()), media = Config.Media.enabled,
     })
     CreateThread(pose)
     CreateThread(function()
@@ -198,7 +191,7 @@ local allowed = {
     saveSettings = true, contactAdd = true, contactDelete = true, history = true, call = true, answer = true, hangup = true,
     conversations = true, thread = true, send = true, mails = true, mailRead = true, mailDelete = true, transfer = true,
     transactions = true, chirps = true, chirpPost = true, chirpDelete = true, services = true, alert = true,
-    gallery = true, mediaDelete = true,
+    gallery = true, mediaDelete = true, mediaChunk = true,
 }
 
 RegisterNUICallback('close', function(_, cb)

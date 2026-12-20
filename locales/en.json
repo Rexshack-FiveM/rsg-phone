@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: start video   Left/Right: photo mode   Up: flip camera   Backspace: close",
   "cam_recording": "Recording... Enter: stop",
   "cam_saved_photo": "Photo saved",
-  "cam_saved_video": "Video saved"
+  "cam_saved_video": "Video saved",
+  "media_loading": "Loading..."
 }

@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: Video starten   Links/Rechts: Fotomodus   Hoch: Kamera wechseln   Rücktaste: schließen",
   "cam_recording": "Aufnahme läuft... Enter: stoppen",
   "cam_saved_photo": "Foto gespeichert",
-  "cam_saved_video": "Video gespeichert"
+  "cam_saved_video": "Video gespeichert",
+  "media_loading": "Lädt..."
 }

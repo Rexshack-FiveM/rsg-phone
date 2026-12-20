@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: iniciar vídeo   Izquierda/Derecha: modo foto   Arriba: girar cámara   Retroceso: cerrar",
   "cam_recording": "Grabando... Enter: parar",
   "cam_saved_photo": "Foto guardada",
-  "cam_saved_video": "Vídeo guardado"
+  "cam_saved_video": "Vídeo guardado",
+  "media_loading": "Cargando..."
 }

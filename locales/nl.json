@@ -94,5 +94,6 @@
   "cam_help_video": "Enter: video starten   Links/Rechts: fotomodus   Omhoog: camera wisselen   Backspace: sluiten",
   "cam_recording": "Opnemen... Enter: stoppen",
   "cam_saved_photo": "Foto opgeslagen",
-  "cam_saved_video": "Video opgeslagen"
+  "cam_saved_video": "Video opgeslagen",
+  "media_loading": "Laden..."
 }
