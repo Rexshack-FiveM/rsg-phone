@@ -79,5 +79,20 @@
   "tx_in": "De la %s",
   "key_phone": "Deschide telefonul",
   "key_answer": "Răspunde la apel",
-  "key_hangup": "Închide apelul"
+  "key_hangup": "Închide apelul",
+  "app_camera": "Cameră",
+  "app_gallery": "Galerie",
+  "no_media": "Încă nu există fotografii sau videoclipuri",
+  "media_photo": "Fotografie",
+  "media_video": "Videoclip",
+  "media_confirm": "Apasă din nou pentru a șterge",
+  "media_close": "Închide",
+  "err_media_off": "Camera nu este disponibilă",
+  "err_media_full": "Galeria ta este plină: șterge mai întâi ceva",
+  "err_media_failed": "Imaginea nu a putut fi salvată",
+  "cam_help_photo": "Enter: fă o poză   Stânga/Dreapta: mod video   Sus: schimbă camera   Backspace: închide",
+  "cam_help_video": "Enter: pornește videoclipul   Stânga/Dreapta: mod foto   Sus: schimbă camera   Backspace: închide",
+  "cam_recording": "Se înregistrează... Enter: oprește",
+  "cam_saved_photo": "Fotografie salvată",
+  "cam_saved_video": "Videoclip salvat"
 }

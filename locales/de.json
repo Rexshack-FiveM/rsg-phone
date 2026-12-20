@@ -79,5 +79,20 @@
   "tx_in": "Von %s",
   "key_phone": "Handy öffnen",
   "key_answer": "Anruf annehmen",
-  "key_hangup": "Anruf beenden"
+  "key_hangup": "Anruf beenden",
+  "app_camera": "Kamera",
+  "app_gallery": "Galerie",
+  "no_media": "Noch keine Fotos oder Videos",
+  "media_photo": "Foto",
+  "media_video": "Video",
+  "media_confirm": "Nochmal drücken zum Löschen",
+  "media_close": "Schließen",
+  "err_media_off": "Die Kamera ist nicht verfügbar",
+  "err_media_full": "Deine Galerie ist voll: lösche zuerst etwas",
+  "err_media_failed": "Das Bild konnte nicht gespeichert werden",
+  "cam_help_photo": "Enter: Foto aufnehmen   Links/Rechts: Videomodus   Hoch: Kamera wechseln   Rücktaste: schließen",
+  "cam_help_video": "Enter: Video starten   Links/Rechts: Fotomodus   Hoch: Kamera wechseln   Rücktaste: schließen",
+  "cam_recording": "Aufnahme läuft... Enter: stoppen",
+  "cam_saved_photo": "Foto gespeichert",
+  "cam_saved_video": "Video gespeichert"
 }

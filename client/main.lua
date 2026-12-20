@@ -54,6 +54,83 @@ local function pose()
     if loadDict('cellphone@') then TaskPlayAnim(ped, 'cellphone@', clip, 3.0, 3.0, -1, 50, 0, false, false, false) end
 end
 
+---------------------------------------------------------------- camera
+local openPhone
+local camActive, recording = false, false
+
+-- Where the gallery loads files from: the server address the player joined unless Config.Media.baseUrl is set.
+local function mediaBase()
+    if not Config.Media.enabled then return false end
+    if Config.Media.baseUrl ~= '' then return Config.Media.baseUrl:gsub('/*$', '/') end
+    return ('http://%s/%s/media/'):format(GetCurrentServerEndpoint(), GetCurrentResourceName())
+end
+
+local function help(text)
+    BeginTextCommandDisplayHelp('STRING')
+    AddTextComponentSubstringPlayerName(text)
+    EndTextCommandDisplayHelp(0, false, false, -1)
+end
+
+local function startCamera()
+    if camActive then return end
+    camActive = true
+    local video, front, last = false, false, 0
+    CreateMobilePhone(1)
+    CellCamActivate(true, true)
+    CreateThread(function()
+        while camActive do
+            local dead = player and player.metadata and player.metadata.dead
+            if dead or IsPauseMenuActive() then break end
+            DisableControlAction(0, 24, true) -- no punching while the camera is up
+            DisableControlAction(0, 25, true)
+            HideHudAndRadarThisFrame()
+            HideHudComponentThisFrame(6) HideHudComponentThisFrame(7) HideHudComponentThisFrame(8) HideHudComponentThisFrame(9) HideHudComponentThisFrame(19)
+            if recording then
+                help(L('cam_recording'))
+            else
+                help(L(video and 'cam_help_video' or 'cam_help_photo'))
+            end
+            if IsControlJustPressed(1, 177) then break -- back
+            elseif IsControlJustPressed(1, 27) then front = not front CellFrontCamActivate(front)
+            elseif not recording and (IsControlJustPressed(1, 174) or IsControlJustPressed(1, 175)) then video = not video
+            elseif IsControlJustPressed(1, 176) and GetGameTimer() - last > Config.Media.cooldown then
+                last = GetGameTimer()
+                if recording then
+                    TriggerServerEvent('rsg-phone:server:stopVideo')
+                else
+                    TriggerServerEvent('rsg-phone:server:capture', video and 'video' or 'photo')
+                end
+            end
+            Wait(0)
+        end
+        if recording then TriggerServerEvent('rsg-phone:server:stopVideo') end
+        DestroyMobilePhone()
+        CellCamActivate(false, false)
+        camActive = false
+        Wait(300)
+        openPhone()
+    end)
+end
+
+RegisterNetEvent('rsg-phone:client:recording', function(on)
+    recording = on and true or false
+end)
+
+RegisterNetEvent('rsg-phone:client:mediaSaved', function(data)
+    notify(L(data.kind == 'video' and 'cam_saved_video' or 'cam_saved_photo'))
+    if isOpen then SendNUIMessage({ action = 'media', item = data }) end
+end)
+
+RegisterNUICallback('camera', function(_, cb)
+    cb({})
+    if not Config.Media.enabled then return end
+    closePhone()
+    CreateThread(function()
+        Wait(200)
+        startCamera()
+    end)
+end)
+
 ---------------------------------------------------------------- opening and closing
 -- Keeps push-to-talk working while the screen has the mouse: the game ignores every other control meanwhile.
 local function holdControls()
@@ -75,7 +152,7 @@ local function closePhone()
     CreateThread(pose)
 end
 
-local function openPhone()
+function openPhone()
     if isOpen or not player then return end
     if player.metadata.dead or IsPauseMenuActive() or not IsScreenFadedIn() then return end
     local init = Callback.await('init')
@@ -89,7 +166,7 @@ local function openPhone()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
         call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started',
-        clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
+        clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()), media = mediaBase(),
     })
     CreateThread(pose)
     CreateThread(function()
@@ -121,6 +198,7 @@ local allowed = {
     saveSettings = true, contactAdd = true, contactDelete = true, history = true, call = true, answer = true, hangup = true,
     conversations = true, thread = true, send = true, mails = true, mailRead = true, mailDelete = true, transfer = true,
     transactions = true, chirps = true, chirpPost = true, chirpDelete = true, services = true, alert = true,
+    gallery = true, mediaDelete = true,
 }
 
 RegisterNUICallback('close', function(_, cb)
@@ -233,4 +311,5 @@ AddEventHandler('onResourceStop', function(res)
     StopAnimTask(ped, 'cellphone@', 'cellphone_text_read_base', 1.0)
     StopAnimTask(ped, 'cellphone@', 'cellphone_call_listen_base', 1.0)
     removeProp()
+    if camActive then DestroyMobilePhone() CellCamActivate(false, false) end
 end)

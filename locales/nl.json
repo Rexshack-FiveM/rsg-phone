@@ -79,5 +79,20 @@
   "tx_in": "Van %s",
   "key_phone": "Telefoon openen",
   "key_answer": "Gesprek opnemen",
-  "key_hangup": "Gesprek ophangen"
+  "key_hangup": "Gesprek ophangen",
+  "app_camera": "Camera",
+  "app_gallery": "Galerij",
+  "no_media": "Nog geen foto's of video's",
+  "media_photo": "Foto",
+  "media_video": "Video",
+  "media_confirm": "Druk nogmaals om te verwijderen",
+  "media_close": "Sluiten",
+  "err_media_off": "De camera is niet beschikbaar",
+  "err_media_full": "Je galerij is vol: verwijder eerst iets",
+  "err_media_failed": "De afbeelding kon niet worden opgeslagen",
+  "cam_help_photo": "Enter: foto maken   Links/Rechts: videomodus   Omhoog: camera wisselen   Backspace: sluiten",
+  "cam_help_video": "Enter: video starten   Links/Rechts: fotomodus   Omhoog: camera wisselen   Backspace: sluiten",
+  "cam_recording": "Opnemen... Enter: stoppen",
+  "cam_saved_photo": "Foto opgeslagen",
+  "cam_saved_video": "Video opgeslagen"
 }

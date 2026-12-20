@@ -79,5 +79,20 @@
   "tx_in": "Od %s",
   "key_phone": "Otwórz telefon",
   "key_answer": "Odbierz połączenie",
-  "key_hangup": "Zakończ połączenie"
+  "key_hangup": "Zakończ połączenie",
+  "app_camera": "Aparat",
+  "app_gallery": "Galeria",
+  "no_media": "Brak zdjęć i filmów",
+  "media_photo": "Zdjęcie",
+  "media_video": "Film",
+  "media_confirm": "Naciśnij ponownie, aby usunąć",
+  "media_close": "Zamknij",
+  "err_media_off": "Aparat jest niedostępny",
+  "err_media_full": "Twoja galeria jest pełna: najpierw coś usuń",
+  "err_media_failed": "Nie udało się zapisać obrazu",
+  "cam_help_photo": "Enter: zrób zdjęcie   Lewo/Prawo: tryb filmu   Góra: zmień kamerę   Backspace: zamknij",
+  "cam_help_video": "Enter: zacznij film   Lewo/Prawo: tryb zdjęcia   Góra: zmień kamerę   Backspace: zamknij",
+  "cam_recording": "Nagrywanie... Enter: zatrzymaj",
+  "cam_saved_photo": "Zdjęcie zapisane",
+  "cam_saved_video": "Film zapisany"
 }

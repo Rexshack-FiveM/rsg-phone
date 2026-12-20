@@ -53,7 +53,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 `/phone` (F1), `/answercall` (Page Up), `/hangupcall` (Page Down). Players can rebind these in the FiveM key settings.
 
 ## Database
-Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
+Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_media`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
 
 ## How calls work
 The server owns the call. A caller can only reach an online player with a phone who is alive, not in airplane mode and not already on a call. When the callee answers, the server puts both in the same rsg-voice call. A call ends on hang up, decline, no answer after `RingSeconds`, logout or leaving the server. Do not disturb silences ringing and message sounds but still shows the notification.
@@ -73,8 +73,17 @@ en, de, el, es, fr, ja, nl, pl, pt-br, ro
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and photos and videos taken (`Config.LogMedia`, no picture), and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 Entries are embeds with the player, character, job, Discord mention, license and position. Use `/webhooktest phone` to check it. See the rsg-core DOCS.md for every option.
+
+## Camera and Gallery (1.3.0)
+Two apps. **Camera** puts the phone camera up (Enter takes a photo, Left/Right switches to video mode, Enter starts and stops a video, Up flips the camera, Backspace closes). **Gallery** shows the character's photos and videos, with a viewer and delete (press delete twice).
+- **Storage on your own server:** files are saved in `Config.Media.folder` (default `media/` inside this resource, or an absolute path; the folder must exist and be writable) under random names, and served by this resource at `http://<server>:<port>/rsg-phone/media/<file>`. Back the folder up. The database table `rsg_phone_media` only records the owner, file name, kind and size. Deleting a photo or a character deletes the file.
+- **Needs** the `screencapture` resource started before rsg-phone (it is in the txAdminRecipe). Without it, or if the folder cannot be written, the camera and gallery apps stay off (a message is printed on start).
+- **Server decides:** the server takes the screenshot or recording itself (the client only asks), checks the phone item, a cooldown (`Config.Media.cooldown`), the limit per character (`maxPerPlayer`), the size limits and the file type. The HTTP handler only serves names made by this resource (24 hex characters plus `.webp` or `.webm`). File names are random but anyone who has a link can open that file; do not share links you do not want public.
+- **Settings:** `Config.Media` (`enabled`, `folder`, `baseUrl`, `maxPerPlayer`, `cooldown`, `maxWidth`, `maxHeight`, `maxPhotoKB`, `videoSeconds`, `maxVideoMB`, `keepDays`). Behind a proxy or a domain, set `baseUrl` (for example `https://play.example.com/rsg-phone/media/`).
+- **Discord log:** `media` event (who took a photo or video and its size, never the picture) with `Config.LogMedia`.
+- **Limits:** video recording in screencapture is experimental and untested on FiveM Enhanced. The gallery loads files over plain `http://` from the game server; if the pictures do not show, set `baseUrl` to an `https` address. Nothing here has been tested in game.
 
 ## Changes in 1.2.0
 - `Config.CallCooldown` (3000 ms) slows repeated calling. Deleting a character removes its phone data (profile, contacts, mail, chirps, transactions, calls, messages). The phone keeps push-to-talk working while open.

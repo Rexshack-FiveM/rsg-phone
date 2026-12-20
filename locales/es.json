@@ -79,5 +79,20 @@
   "tx_in": "De %s",
   "key_phone": "Abrir teléfono",
   "key_answer": "Contestar llamada",
-  "key_hangup": "Colgar llamada"
+  "key_hangup": "Colgar llamada",
+  "app_camera": "Cámara",
+  "app_gallery": "Galería",
+  "no_media": "Aún no hay fotos ni vídeos",
+  "media_photo": "Foto",
+  "media_video": "Vídeo",
+  "media_confirm": "Pulsa de nuevo para borrar",
+  "media_close": "Cerrar",
+  "err_media_off": "La cámara no está disponible",
+  "err_media_full": "Tu galería está llena: borra algo primero",
+  "err_media_failed": "No se pudo guardar la imagen",
+  "cam_help_photo": "Enter: hacer foto   Izquierda/Derecha: modo vídeo   Arriba: girar cámara   Retroceso: cerrar",
+  "cam_help_video": "Enter: iniciar vídeo   Izquierda/Derecha: modo foto   Arriba: girar cámara   Retroceso: cerrar",
+  "cam_recording": "Grabando... Enter: parar",
+  "cam_saved_photo": "Foto guardada",
+  "cam_saved_video": "Vídeo guardado"
 }

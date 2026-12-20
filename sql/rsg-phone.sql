@@ -64,3 +64,14 @@ CREATE TABLE IF NOT EXISTS rsg_phone_calls (
     created INT NOT NULL,
     KEY citizenid (citizenid)
 ) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_media (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    citizenid VARCHAR(12) NOT NULL,
+    file VARCHAR(40) NOT NULL,
+    kind VARCHAR(5) NOT NULL,
+    bytes INT NOT NULL,
+    created INT NOT NULL,
+    KEY owner (citizenid),
+    UNIQUE KEY file (file)
+) DEFAULT CHARSET=utf8mb4;

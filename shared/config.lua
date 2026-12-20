@@ -55,3 +55,19 @@ Config.LogCalls = true -- one entry when a call ends (who, how long, how it ende
 Config.LogChirps = true -- chirps are public, so their text is logged
 Config.LogMessages = false -- text messages are private: when on, only who wrote to whom and how long it was is logged, never the text
 Config.LogAlerts = true -- emergency service alerts
+
+-- Camera and Gallery: photos and videos are saved as files on your own server and served by this resource over HTTP
+-- (http://<server>:<port>/rsg-phone/media/<file>). Needs the screencapture resource started before rsg-phone.
+Config.Media = {
+    enabled = true,
+    folder = 'media',           -- relative to this resource, or an absolute path (the folder must already exist and be writable)
+    baseUrl = '',               -- leave empty to use the server address the player joined; set 'https://play.example.com/rsg-phone/media/' behind a proxy
+    maxPerPlayer = 60,          -- photos and videos each character may keep
+    cooldown = 2500,            -- ms between captures
+    maxWidth = 1280, maxHeight = 720,
+    maxPhotoKB = 3000,
+    videoSeconds = 15,          -- longest video; the player can stop earlier
+    maxVideoMB = 25,
+    keepDays = 0,               -- delete media older than this many days on start (0 keeps it forever)
+}
+Config.LogMedia = true -- Discord log: who took a photo or video (never the picture itself)

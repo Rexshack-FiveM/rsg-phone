@@ -22,9 +22,18 @@ Settings: `shared/config.lua`. Language: `setr rsg_locale "en"`.
 
 See DOCS.md for the exports and details.
 
+## Camera and Gallery (1.3.0)
+Two apps. **Camera** puts the phone camera up (Enter takes a photo, Left/Right switches to video mode, Enter starts and stops a video, Up flips the camera, Backspace closes). **Gallery** shows the character's photos and videos, with a viewer and delete (press delete twice).
+- **Storage on your own server:** files are saved in `Config.Media.folder` (default `media/` inside this resource, or an absolute path; the folder must exist and be writable) under random names, and served by this resource at `http://<server>:<port>/rsg-phone/media/<file>`. Back the folder up. The database table `rsg_phone_media` only records the owner, file name, kind and size. Deleting a photo or a character deletes the file.
+- **Needs** the `screencapture` resource started before rsg-phone (it is in the txAdminRecipe). Without it, or if the folder cannot be written, the camera and gallery apps stay off (a message is printed on start).
+- **Server decides:** the server takes the screenshot or recording itself (the client only asks), checks the phone item, a cooldown (`Config.Media.cooldown`), the limit per character (`maxPerPlayer`), the size limits and the file type. The HTTP handler only serves names made by this resource (24 hex characters plus `.webp` or `.webm`). File names are random but anyone who has a link can open that file; do not share links you do not want public.
+- **Settings:** `Config.Media` (`enabled`, `folder`, `baseUrl`, `maxPerPlayer`, `cooldown`, `maxWidth`, `maxHeight`, `maxPhotoKB`, `videoSeconds`, `maxVideoMB`, `keepDays`). Behind a proxy or a domain, set `baseUrl` (for example `https://play.example.com/rsg-phone/media/`).
+- **Discord log:** `media` event (who took a photo or video and its size, never the picture) with `Config.LogMedia`.
+- **Limits:** video recording in screencapture is experimental and untested on FiveM Enhanced. The gallery loads files over plain `http://` from the game server; if the pictures do not show, set `baseUrl` to an `https` address. Nothing here has been tested in game.
+
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and photos and videos taken (`Config.LogMedia`, no picture), and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 
 ## Support
 - https://buymeacoffee.com/rexshack

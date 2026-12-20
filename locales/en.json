@@ -79,5 +79,20 @@
   "tx_in": "From %s",
   "key_phone": "Open phone",
   "key_answer": "Answer call",
-  "key_hangup": "Hang up call"
+  "key_hangup": "Hang up call",
+  "app_camera": "Camera",
+  "app_gallery": "Gallery",
+  "no_media": "No photos or videos yet",
+  "media_photo": "Photo",
+  "media_video": "Video",
+  "media_confirm": "Press again to delete",
+  "media_close": "Close",
+  "err_media_off": "The camera is not available",
+  "err_media_full": "Your gallery is full: delete something first",
+  "err_media_failed": "The picture could not be saved",
+  "cam_help_photo": "Enter: take photo   Left/Right: video mode   Up: flip camera   Backspace: close",
+  "cam_help_video": "Enter: start video   Left/Right: photo mode   Up: flip camera   Backspace: close",
+  "cam_recording": "Recording... Enter: stop",
+  "cam_saved_photo": "Photo saved",
+  "cam_saved_video": "Video saved"
 }

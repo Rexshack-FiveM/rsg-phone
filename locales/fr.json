@@ -79,5 +79,20 @@
   "tx_in": "De %s",
   "key_phone": "Ouvrir le téléphone",
   "key_answer": "Répondre à l'appel",
-  "key_hangup": "Raccrocher"
+  "key_hangup": "Raccrocher",
+  "app_camera": "Appareil photo",
+  "app_gallery": "Galerie",
+  "no_media": "Aucune photo ni vidéo pour l'instant",
+  "media_photo": "Photo",
+  "media_video": "Vidéo",
+  "media_confirm": "Appuie encore pour supprimer",
+  "media_close": "Fermer",
+  "err_media_off": "L'appareil photo n'est pas disponible",
+  "err_media_full": "Ta galerie est pleine : supprime d'abord quelque chose",
+  "err_media_failed": "L'image n'a pas pu être enregistrée",
+  "cam_help_photo": "Entrée : prendre une photo   Gauche/Droite : mode vidéo   Haut : changer de caméra   Retour arrière : fermer",
+  "cam_help_video": "Entrée : lancer la vidéo   Gauche/Droite : mode photo   Haut : changer de caméra   Retour arrière : fermer",
+  "cam_recording": "Enregistrement... Entrée : arrêter",
+  "cam_saved_photo": "Photo enregistrée",
+  "cam_saved_video": "Vidéo enregistrée"
 }

@@ -79,5 +79,20 @@
   "tx_in": "%s から",
   "key_phone": "電話を開く",
   "key_answer": "通話に応答",
-  "key_hangup": "通話を切る"
+  "key_hangup": "通話を切る",
+  "app_camera": "カメラ",
+  "app_gallery": "ギャラリー",
+  "no_media": "写真や動画はまだありません",
+  "media_photo": "写真",
+  "media_video": "動画",
+  "media_confirm": "もう一度押すと削除",
+  "media_close": "閉じる",
+  "err_media_off": "カメラは使えません",
+  "err_media_full": "ギャラリーがいっぱいです。先に何か削除してください",
+  "err_media_failed": "画像を保存できませんでした",
+  "cam_help_photo": "Enter: 撮影   左/右: 動画モード   上: カメラ切替   Backspace: 閉じる",
+  "cam_help_video": "Enter: 録画開始   左/右: 写真モード   上: カメラ切替   Backspace: 閉じる",
+  "cam_recording": "録画中... Enter: 停止",
+  "cam_saved_photo": "写真を保存しました",
+  "cam_saved_video": "動画を保存しました"
 }
