@@ -23,7 +23,9 @@ input, textarea { width: 100%; border: 0; outline: 0; border-radius: 10px; paddi
 textarea { resize: none; height: 64px; }
 .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; margin-top: 18px; }
 .app { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-size: 11px; position: relative; }
-.icon { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; }
+.icon { position: relative; width: 56px; height: 56px; border-radius: 15px; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12); overflow: hidden; }
+.icon::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.24), rgba(0,0,0,.2)); }
+.icon svg { position: relative; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .badge { position: absolute; top: -4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; font-size: 11px; display: grid; place-items: center; }
 .row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.08); margin-bottom: 6px; cursor: pointer; }
 .row:hover { background: rgba(255,255,255,.14); }

@@ -58,6 +58,9 @@ Read-only views of other resources. An app is hidden when its resource is not st
 - Skills is not included: this framework has no rsg-skills resource.
 - Needs the new read-only exports `GetCars` and `GetCatalogue` (rsg-dealership 1.7.0) and `GetChipInfo` and `GetTables` (rsg-casino 1.19.0). Update those resources together with the phone.
 
+## Icons (1.7.1)
+The app tiles and buttons use a built-in outline icon set (`html/icons.js`, SVG drawn on a 24 grid and coloured with the text colour) instead of emoji, so they look the same on every machine. Each app has a solid tile colour (`TILE` in the same file) with a white icon. To add an icon, add its path data to `ICONS`, and for an app a colour to `TILE`. In code, `svgIcon(name, size)` returns the icon, and a button takes `icon: 'name'`.
+
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.

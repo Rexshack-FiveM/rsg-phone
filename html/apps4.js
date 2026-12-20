@@ -1,10 +1,10 @@
 /* Linked apps: Vehicles, Dealership, Reputation, Economy, Casino. Read-only views of other resources. Loaded after apps3.js. */
 APPS.splice(APPS.findIndex(a => a.id === 'settings'), 0,
-  { id: 'vehicles', icon: '🚗', color: '#334155', needs: 'vehicles' },
-  { id: 'dealership', icon: '🏷', color: '#b45309', needs: 'dealership' },
-  { id: 'reputation', icon: '⭐', color: '#6d28d9', needs: 'reputation' },
-  { id: 'economy', icon: '📊', color: '#047857', needs: 'economy' },
-  { id: 'casino', icon: '🎰', color: '#9f1239', needs: 'casino' })
+  { id: 'vehicles', color: '#334155', needs: 'vehicles' },
+  { id: 'dealership', color: '#b45309', needs: 'dealership' },
+  { id: 'reputation', color: '#6d28d9', needs: 'reputation' },
+  { id: 'economy', color: '#047857', needs: 'economy' },
+  { id: 'casino', color: '#9f1239', needs: 'casino' })
 
 function span(secs) {
   if (secs == null) return ''
@@ -30,7 +30,7 @@ views.vehicles = async ui => {
       h('div', { class: 'sub', text: `${t('status_' + c.status)} · ${c.out ? t('veh_out') : t('veh_parked')}${c.out ? ' · ' + t(c.locked ? 'veh_locked' : 'veh_unlocked') : ''}` }),
       meter(t('veh_fuel'), c.fuel), meter(t('veh_health'), c.health),
       c.status === 'financed' ? h('div', { class: 'sub', text: `${t('veh_balance')}: ${money(c.balance)} · ${t('veh_next')}: ${span(c.nextIn)}${c.missed > 0 ? ' · ' + t('veh_missed') + ': ' + c.missed : ''}` }) : null,
-      c.out && c.x != null ? h('button', { class: 'btn small', text: '📍 ' + t('veh_locate'), onclick: () => fetch(`https://${GetParentResourceName()}/waypointXY`, { method: 'POST', body: JSON.stringify({ x: c.x, y: c.y }) }) }) : null))
+      c.out && c.x != null ? h('button', { class: 'btn small', icon: 'pin', text: t('veh_locate'), onclick: () => fetch(`https://${GetParentResourceName()}/waypointXY`, { method: 'POST', body: JSON.stringify({ x: c.x, y: c.y }) }) }) : null))
   }
 }
 

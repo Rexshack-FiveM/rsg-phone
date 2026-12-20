@@ -12,6 +12,7 @@ function h(tag, props, ...kids) {
   const el = document.createElement(tag)
   for (const [k, v] of Object.entries(props || {})) {
     if (v === undefined || v === null || v === false) continue
+    if (k === 'icon' || k === 'iconSize' || k === 'iconFill') continue
     if (k === 'class') el.className = v
     else if (k === 'text') el.textContent = v
     else if (k === 'style') el.style.cssText = v
@@ -20,6 +21,7 @@ function h(tag, props, ...kids) {
     else el[k] = v
   }
   for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid)
+  if (props && props.icon) { const i = svgIcon(props.icon, props.iconSize || 18, props.iconFill); i.style.cssText = props.text ? 'vertical-align:-3px;margin-right:4px' : 'vertical-align:-3px'; el.prepend(i) }
   return el
 }
 
@@ -54,15 +56,15 @@ function toast(key) {
 }
 
 const APPS = [
-  { id: 'phone', icon: '📞', color: '#16a34a' },
-  { id: 'contacts', icon: '👤', color: '#f59e0b' },
-  { id: 'messages', icon: '💬', color: '#22c55e' },
-  { id: 'mail', icon: '✉️', color: '#3b82f6' },
-  { id: 'bank', icon: '🏦', color: '#0ea5e9' },
-  { id: 'chirp', icon: '🐦', color: '#38bdf8' },
-  { id: 'services', icon: '🚨', color: '#ef4444' },
-  { id: 'taxi', icon: '🚕', color: '#eab308' },
-  { id: 'settings', icon: '⚙️', color: '#6b7280' },
+  { id: 'phone', color: '#16a34a' },
+  { id: 'contacts', color: '#f59e0b' },
+  { id: 'messages', color: '#22c55e' },
+  { id: 'mail', color: '#3b82f6' },
+  { id: 'bank', color: '#0ea5e9' },
+  { id: 'chirp', color: '#38bdf8' },
+  { id: 'services', color: '#ef4444' },
+  { id: 'taxi', color: '#eab308' },
+  { id: 'settings', color: '#6b7280' },
 ]
 
 function go(view, params = {}) {
@@ -85,7 +87,7 @@ const views = {
     const badge = { messages: S.init.unreadMessages, mail: S.init.unreadMail }
     ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
       h('div', { class: 'app', onclick: () => (a.id === 'taxi' ? post('taxi') : go(a.id)) },
-        h('div', { class: 'icon', style: `background:${a.color}`, text: a.icon }),
+        h('div', { class: 'icon', style: `background:${TILE[a.id] || a.color}` }, svgIcon(a.id, 30)),
         h('span', { text: t('app_' + a.id) }),
         badge[a.id] > 0 ? h('div', { class: 'badge', text: String(badge[a.id]) }) : null))))
     ui.body.append(h('div', { class: 'muted', text: `${t('my_number')}: ${fmtNum(S.init.number)}` }))
@@ -100,7 +102,7 @@ const views = {
       keys.map(k => h('button', { class: 'btn', text: k, onclick: () => set(number + k) })),
       h('button', { class: 'btn', text: '⌫', onclick: () => set(number.slice(0, -1)) }),
       h('button', { class: 'btn', text: '0', onclick: () => set(number + '0') }),
-      h('button', { class: 'btn green', text: '📞', title: t('app_phone'), 'aria-label': t('app_phone'), onclick: () => startCall(number) }))
+      h('button', { class: 'btn green', icon: 'phone', title: t('app_phone'), 'aria-label': t('app_phone'), onclick: () => startCall(number) }))
     const recents = h('div')
     ui.body.append(topbar(t('app_phone'), 'home'), display, pad, h('h2', { text: t('recents') }), recents)
     const r = await rpc('history')
@@ -130,9 +132,9 @@ const views = {
     for (const c of S.init.contacts) {
       list.append(h('div', { class: 'row' },
         h('div', { class: 'grow' }, h('div', { class: 'title', text: c.name }), h('div', { class: 'sub', text: fmtNum(c.number) })),
-        h('button', { class: 'btn small', text: '📞', onclick: () => startCall(c.number) }),
-        h('button', { class: 'btn small', text: '💬', onclick: () => go('thread', { number: c.number }) }),
-        h('button', { class: 'btn small', text: '🗑', onclick: async () => {
+        h('button', { class: 'btn small', icon: 'phone', title: t('app_phone'), 'aria-label': t('app_phone'), onclick: () => startCall(c.number) }),
+        h('button', { class: 'btn small', icon: 'messages', title: t('app_messages'), 'aria-label': t('app_messages'), onclick: () => go('thread', { number: c.number }) }),
+        h('button', { class: 'btn small', icon: 'trash', title: t('delete'), 'aria-label': t('delete'), onclick: async () => {
           const r = await rpc('contactDelete', c.id)
           if (!r.ok) return toast(r.err)
           S.init.contacts = r.contacts
@@ -165,7 +167,7 @@ const views = {
   async thread(ui) {
     const other = S.params.number
     const thread = h('div', { class: 'thread' })
-    ui.body.append(topbar(nameFor(other), 'messages', h('button', { class: 'btn small', text: '📞', onclick: () => startCall(other) })), thread)
+    ui.body.append(topbar(nameFor(other), 'messages', h('button', { class: 'btn small', icon: 'phone', title: t('app_phone'), 'aria-label': t('app_phone'), onclick: () => startCall(other) })), thread)
     S.ui.thread = thread
     const input = h('input', { placeholder: t('type_message'), maxLength: 300 })
     const send = async () => {
@@ -316,7 +318,7 @@ function chirpRow(c) {
   return h('div', { class: 'row chirp', 'data-id': c.id },
     h('div', { class: 'grow' }, h('div', { class: 'handle', text: '@' + c.handle }), h('div', { text: c.body, style: 'white-space:normal;word-break:break-word' }),
       h('div', { class: 'sub', text: fmtTime(c.created) })),
-    c.mine ? h('button', { class: 'btn small', text: '🗑', onclick: async e => {
+    c.mine ? h('button', { class: 'btn small', icon: 'trash', title: t('delete'), 'aria-label': t('delete'), onclick: async e => {
       const row = e.target.closest('.row')
       const r = await rpc('chirpDelete', c.id)
       if (r.ok) row.remove()
@@ -352,7 +354,7 @@ function drawCall() {
   if (c.state === 'active') callTimer = setInterval(() => { status.textContent = label() }, 1000)
   const hang = h('button', { class: 'btn red', text: '✕ ' + t(c.state === 'incoming' ? 'decline' : 'hang_up'), onclick: () => rpc('hangup') })
   const actions = h('div', { class: 'actions' }, c.state === 'incoming' ? h('button', { class: 'btn green', text: '✓ ' + t('answer'), onclick: () => rpc('answer') }) : null, hang)
-  screen.append(h('div', { class: 'callview' }, h('div', { style: 'font-size:48px', text: '📞' }),
+  screen.append(h('div', { class: 'callview' }, h('div', { style: 'display:grid;place-items:center' }, svgIcon('phone', 48)),
     h('div', { class: 'big', text: c.name || fmtNum(c.number) }), c.name ? h('div', { class: 'sub', text: fmtNum(c.number) }) : null, status, actions))
 }
 

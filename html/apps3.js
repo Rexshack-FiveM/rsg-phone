@@ -1,18 +1,18 @@
 /* Social apps: Feather (posts, likes, replies) and Groups (chats for several numbers). Loaded after apps2.js. */
 APPS.splice(APPS.findIndex(a => a.id === 'settings'), 0,
-  { id: 'feather', icon: '🪶', color: '#7c3aed' },
-  { id: 'groups', icon: '👥', color: '#0891b2' })
+  { id: 'feather', color: '#7c3aed' },
+  { id: 'groups', color: '#0891b2' })
 
 /* ------------------------------------------------------------ Feather */
 function featherRow(p, refresh, open) {
-  const like = h('button', { class: 'btn small', text: `${p.liked ? '♥' : '♡'} ${p.likes}`, 'aria-pressed': p.liked ? 'true' : 'false', title: t('feather_like'), 'aria-label': t('feather_like'),
+  const like = h('button', { class: 'btn small', icon: 'heart', iconFill: !!p.liked, text: ` ${p.likes}`, 'aria-pressed': p.liked ? 'true' : 'false', title: t('feather_like'), 'aria-label': t('feather_like'),
     onclick: async e => { e.stopPropagation(); await rpc('featherLike', p.id); refresh() } })
   return h('div', { class: 'row', style: 'flex-direction:column;align-items:stretch', onclick: open },
     h('div', { class: 'handle', text: '@' + p.handle }),
     h('div', { text: p.body, style: 'white-space:normal;word-break:break-word' }),
-    h('div', { class: 'sub', text: `${fmtTime(p.created)}${open ? ' · 💬 ' + p.replies : ''}` }),
+    h('div', { class: 'sub', text: `${fmtTime(p.created)}${open ? ' · ↩ ' + p.replies : ''}` }),
     h('div', { class: 'actions' }, like,
-      p.mine ? h('button', { class: 'btn small red', text: '🗑', title: t('delete'), 'aria-label': t('delete'), onclick: async e => { e.stopPropagation(); await rpc('featherDelete', p.id); refresh(true) } }) : null))
+      p.mine ? h('button', { class: 'btn small red', icon: 'trash', title: t('delete'), 'aria-label': t('delete'), onclick: async e => { e.stopPropagation(); await rpc('featherDelete', p.id); refresh(true) } }) : null))
 }
 
 views.feather = async ui => {

@@ -1,9 +1,9 @@
 /* City apps: Bills, Weazel News, DarkChat and Maps. Loaded after apps.js. */
 APPS.splice(APPS.findIndex(a => a.id === 'settings'), 0,
-  { id: 'bills', icon: '🧾', color: '#0d9488' },
-  { id: 'news', icon: '📰', color: '#b84800' },
-  { id: 'darkchat', icon: '🕶', color: '#1f2937' },
-  { id: 'maps', icon: '🗺', color: '#2563eb' })
+  { id: 'bills', color: '#0d9488' },
+  { id: 'news', color: '#b84800' },
+  { id: 'darkchat', color: '#1f2937' },
+  { id: 'maps', color: '#2563eb' })
 
 const statusMark = { open: '○', paid: '✓', closed: '✕', void: '–' }
 
@@ -118,5 +118,5 @@ views.maps = async ui => {
   places.forEach((p, i) => list.append(h('div', { class: 'row', onclick: () => {
     fetch(`https://${GetParentResourceName()}/waypoint`, { method: 'POST', body: JSON.stringify({ index: i + 1 }) })
     toast('waypoint_ok')
-  } }, h('div', { class: 'grow' }, h('div', { class: 'title', text: '📍 ' + p.name })))))
+  } }, h('div', { class: 'grow' }, h('div', { class: 'title' }, svgIcon('pin', 16), ' ' + p.name)))))
 }

@@ -3,11 +3,11 @@
 S.notifs = []
 
 APPS.splice(APPS.findIndex(a => a.id === 'settings'), 0,
-  { id: 'notes', icon: '📝', color: '#eab308' },
-  { id: 'calendar', icon: '📅', color: '#ef4444' },
-  { id: 'calculator', icon: '🧮', color: '#475569' },
-  { id: 'clock', icon: '⏰', color: '#0f766e' },
-  { id: 'weather', icon: '⛅', color: '#0284c7' })
+  { id: 'notes', color: '#eab308' },
+  { id: 'calendar', color: '#ef4444' },
+  { id: 'calculator', color: '#475569' },
+  { id: 'clock', color: '#0f766e' },
+  { id: 'weather', color: '#0284c7' })
 
 const ask = name => fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => ({}))
 const pad2 = n => String(n).padStart(2, '0')
@@ -51,7 +51,7 @@ function lockScreen() {
     h('button', { class: 'btn', text: '⌫', title: t('back'), 'aria-label': t('back'), onclick: () => { code = code.slice(0, -1); paint() } }),
     h('button', { class: 'btn', text: '0', onclick: () => key('0') }),
     h('div'))
-  const overlay = h('div', { class: 'lock' }, h('div', { class: 'big', text: S.clock }), h('div', { text: '🔒' }), msg, dots, pad)
+  const overlay = h('div', { class: 'lock' }, h('div', { class: 'big', text: S.clock }), h('div', { style: 'display:grid;place-items:center' }, svgIcon('lock', 36)), msg, dots, pad)
   paint()
   screen.append(overlay)
 }
@@ -115,7 +115,7 @@ views.note = ui => {
       if (!r.ok) return toast(r.err)
       go('notes')
     } }),
-    n.id ? h('button', { class: 'btn red', text: '🗑 ' + t('delete'), onclick: async () => { await rpc('noteDelete', n.id); go('notes') } }) : null))
+    n.id ? h('button', { class: 'btn red', icon: 'trash', text: t('delete'), onclick: async () => { await rpc('noteDelete', n.id); go('notes') } }) : null))
 }
 
 /* ------------------------------------------------------------ Calendar */
@@ -154,7 +154,7 @@ views.calendar = async ui => {
   if (!mine.length) dayList.append(emptyText('no_events'))
   for (const e of mine) {
     dayList.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'title', text: e.title }), e.at ? h('div', { class: 'sub', text: e.at }) : null),
-      h('button', { class: 'btn small', text: '🗑', title: t('delete'), 'aria-label': t('delete'), onclick: async () => { await rpc('eventDelete', e.id); go('calendar', { month, day: selected }) } })))
+      h('button', { class: 'btn small', icon: 'trash', title: t('delete'), 'aria-label': t('delete'), onclick: async () => { await rpc('eventDelete', e.id); go('calendar', { month, day: selected }) } })))
   }
   const text = h('input', { placeholder: t('event_title'), maxLength: 60 })
   const at = h('input', { placeholder: t('event_time'), maxLength: 5 })
@@ -239,9 +239,9 @@ views.weather = async ui => {
   if (S.view !== 'weather') return
   if (!r.ok) return ui.body.append(emptyText('no_weather'))
   const w = String(r.w).toUpperCase()
-  const group = /SNOW|BLIZZARD|XMAS/.test(w) ? ['❄', 'w_snow'] : /THUNDER/.test(w) ? ['⛈', 'w_storm'] : /RAIN|CLEARING/.test(w) ? ['🌧', 'w_rain']
-    : /FOG|SMOG/.test(w) ? ['🌫', 'w_fog'] : /OVERCAST|CLOUDS/.test(w) ? ['☁', 'w_cloudy'] : /EXTRASUNNY/.test(w) ? ['☀', 'w_sunny']
-    : /CLEAR/.test(w) ? ['🌤', 'w_clear'] : ['🌡', 'w_other']
-  ui.body.append(h('div', { class: 'weather' }, h('div', { style: 'font-size:72px', text: group[0] }), h('div', { class: 'big', text: t(group[1]) }),
+  const group = /SNOW|BLIZZARD|XMAS/.test(w) ? ['snow', 'w_snow'] : /THUNDER/.test(w) ? ['storm', 'w_storm'] : /RAIN|CLEARING/.test(w) ? ['rain', 'w_rain']
+    : /FOG|SMOG/.test(w) ? ['fog', 'w_fog'] : /OVERCAST|CLOUDS/.test(w) ? ['cloud', 'w_cloudy'] : /EXTRASUNNY/.test(w) ? ['sun', 'w_sunny']
+    : /CLEAR/.test(w) ? ['sun', 'w_clear'] : ['temp', 'w_other']
+  ui.body.append(h('div', { class: 'weather' }, h('div', { style: 'display:grid;place-items:center' }, svgIcon(group[0], 72)), h('div', { class: 'big', text: t(group[1]) }),
     h('div', { class: 'sub', text: `${t('game_time')}: ${pad2(r.h)}:${pad2(r.m)}` })))
 }
