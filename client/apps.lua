@@ -17,7 +17,7 @@ end)
 -- Clock app: the timer ran out.
 RegisterNUICallback('timerDone', function(_, cb)
     cb({})
-    exports['rsg-core']:Notify(L('timer_done'))
+    exports['rsg-core']:Notify({ description = L('timer_done'), type = 'info', icon = 'bell' })
     PlaySoundFrontend(-1, 'Remote_Ring', 'Phone_SoundSet_Michael', true)
 end)
 
@@ -28,19 +28,19 @@ RegisterNUICallback('waypoint', function(data, cb)
     local place = type(data) == 'table' and Config.Places[tonumber(data.index)]
     if place then
         SetNewWaypoint(place.x + 0.0, place.y + 0.0)
-        exports['rsg-core']:Notify(L('waypoint_set', place.name))
+        exports['rsg-core']:Notify(L('waypoint_set', place.name), 'info')
     end
 end)
 
 RegisterNetEvent('rsg-phone:client:invoice', function(data)
     local text = L('invoice_received', data.amount, data.name)
-    exports['rsg-core']:Notify(text)
+    exports['rsg-core']:Notify({ description = text, type = 'info', icon = 'money' })
     SendNUIMessage({ action = 'notif', text = text })
 end)
 
 RegisterNetEvent('rsg-phone:client:invoicePaid', function(data)
     local text = L('invoice_paid', data.amount, data.name)
-    exports['rsg-core']:Notify(text)
+    exports['rsg-core']:Notify({ description = text, type = 'success', icon = 'money' })
     SendNUIMessage({ action = 'notif', text = text })
 end)
 
@@ -50,14 +50,14 @@ end)
 
 RegisterNetEvent('rsg-phone:client:group', function(data)
     local text = L('group_notice', data.name or data.from, data.group)
-    if not data.silent then exports['rsg-core']:Notify(text) end
+    if not data.silent then exports['rsg-core']:Notify({ description = text, type = 'info', icon = 'phone' }) end
     SendNUIMessage({ action = 'notif', text = text })
     SendNUIMessage({ action = 'group', msg = data })
 end)
 
 RegisterNetEvent('rsg-phone:client:groupAdded', function(data)
     local text = L('group_added', data.name)
-    exports['rsg-core']:Notify(text)
+    exports['rsg-core']:Notify({ description = text, type = 'success', icon = 'phone' })
     SendNUIMessage({ action = 'notif', text = text })
 end)
 
@@ -67,7 +67,7 @@ RegisterNUICallback('waypointXY', function(data, cb)
     local x, y = tonumber(data and data.x), tonumber(data and data.y)
     if x and y and math.abs(x) < 10000 and math.abs(y) < 10000 then
         SetNewWaypoint(x + 0.0, y + 0.0)
-        exports['rsg-core']:Notify(L('veh_marked'))
+        exports['rsg-core']:Notify({ description = L('veh_marked'), type = 'info', icon = 'car' })
     end
 end)
 

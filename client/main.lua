@@ -8,7 +8,7 @@ AddEventHandler('rsg-core:client:dataChanged', function(data)
     if isOpen and data then SendNUIMessage({ action = 'money', money = data.money }) end
 end)
 
-local function notify(msg) exports['rsg-core']:Notify(msg) end
+local function notify(msg, kind, icon) exports['rsg-core']:Notify({ description = msg, type = kind, icon = icon }) end
 
 local function format(number)
     return (tostring(number):gsub('^(%d%d%d)(%d%d%d)(%d+)$', '%1-%2-%3'))
@@ -82,7 +82,7 @@ function openPhone()
     if player.metadata.dead or IsPauseMenuActive() or not IsScreenFadedIn() then return end
     local init = Callback.await('init')
     if not init or not init.ok then
-        return notify(L((init and init.err) or 'err_generic'))
+        return notify(L((init and init.err) or 'err_generic'), 'error')
     end
     isOpen = true
     SetNuiFocus(true, true)
@@ -167,7 +167,7 @@ end
 RegisterNetEvent('rsg-phone:client:incoming', function(data)
     call = { state = 'incoming', number = data.number, name = data.name, id = data.id }
     startRing(data.silent)
-    notify(L('incoming_notice', who(data.name, data.number)))
+    notify(L('incoming_notice', who(data.name, data.number)), 'info', 'phone')
     if isOpen then SendNUIMessage({ action = 'call', call = call }) end
 end)
 
@@ -187,10 +187,10 @@ RegisterNetEvent('rsg-phone:client:callEnded', function(_, reason, wasCallee)
     local old = call
     call = nil
     if old and old.state == 'incoming' and (reason == 'cancelled' or reason == 'no_answer') then
-        notify(L('missed_call_from', who(old.name, old.number)))
+        notify(L('missed_call_from', who(old.name, old.number)), 'warn', 'phone')
         SendNUIMessage({ action = 'notif', text = L('missed_call_from', who(old.name, old.number)) })
     elseif old then
-        notify(L(endMessages[reason] or 'call_ended'))
+        notify(L(endMessages[reason] or 'call_ended'), 'info', 'phone')
     end
     if isOpen then SendNUIMessage({ action = 'call', call = false, reason = reason }) end
     CreateThread(pose)
@@ -208,14 +208,14 @@ RegisterKeyMapping('hangupcall', L('key_hangup'), 'keyboard', Config.Keys.hangup
 
 ---------------------------------------------------------------- other events
 RegisterNetEvent('rsg-phone:client:message', function(data)
-    notify(L('message_from', who(data.name, data.from)))
+    notify(L('message_from', who(data.name, data.from)), 'info', 'phone')
     SendNUIMessage({ action = 'notif', text = L('message_from', who(data.name, data.from)) })
     if not data.silent then PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true) end
     if isOpen then SendNUIMessage({ action = 'message', message = data }) end
 end)
 
 RegisterNetEvent('rsg-phone:client:mail', function(data)
-    notify(L('mail_received', data.sender))
+    notify(L('mail_received', data.sender), 'info', 'mail')
     SendNUIMessage({ action = 'notif', text = L('mail_received', data.sender) })
     if isOpen then SendNUIMessage({ action = 'mail' }) end
 end)
@@ -225,12 +225,12 @@ RegisterNetEvent('rsg-phone:client:chirp', function(data)
 end)
 
 RegisterNetEvent('rsg-phone:client:transfer', function(data)
-    notify(L('transfer_received', data.amount, who(data.name, data.from)))
+    notify(L('transfer_received', data.amount, who(data.name, data.from)), 'success', 'money')
     SendNUIMessage({ action = 'notif', text = L('transfer_received', data.amount, who(data.name, data.from)) })
 end)
 
 RegisterNetEvent('rsg-phone:client:alert', function(data)
-    notify(L('alert_received', format(data.from), data.text))
+    notify(L('alert_received', format(data.from), data.text), 'warn', 'bell')
     SendNUIMessage({ action = 'notif', text = L('alert_received', format(data.from), data.text) })
     SetNewWaypoint(data.x + 0.0, data.y + 0.0)
 end)

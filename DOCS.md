@@ -128,3 +128,6 @@ The app tiles and buttons use a built-in outline icon set (`html/icons.js`, SVG 
 
 ## Colour blindness
 The green and red buttons use a bluish green (`#007a5a`) and a vermillion (`#b84800`) that stay apart for red-green colour blindness and give white text at least 4.5:1 contrast. Answer and decline/hang up also carry a check or cross symbol and a text label, unread rows carry a dot, and the call button has an accessible name, so nothing depends on colour alone.
+
+## Notifications (1.9.0)
+Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
