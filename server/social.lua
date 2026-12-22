@@ -1,7 +1,7 @@
 -- Social apps: Feather (posts, likes, replies) and Groups (chats for several numbers).
 local api = PhoneAPI
 local ctx, fail, ready, cleanText, cleanNumber = api.ctx, api.fail, api.ready, api.cleanText, api.cleanNumber
-local profiles, player, contactName, hasPhone = api.profiles, api.player, api.contactName, api.hasPhone
+local profiles, contactName, hasPhone = api.profiles, api.contactName, api.hasPhone
 local core = exports['rsg-core']
 
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
@@ -50,15 +50,13 @@ end)
 Callback.register('featherPost', function(src, body, parent)
     local p, err = ctx(src)
     if not p then return fail(err) end
-    local d = player(src)
-    if not d then return fail('err_invalid') end
     if p.settings.airplane then return fail('err_airplane') end
     body = cleanText(body, Config.Feather.length)
     parent = math.tointeger(parent) or 0
     if not body or parent < 0 then return fail('err_invalid') end
     if parent > 0 and not MySQL.scalar.await('SELECT 1 FROM rsg_phone_feather WHERE id = ? AND parent = 0', { parent }) then return fail('err_no_post') end
     if not ready(src, 'feather', Config.Feather.cooldown) then return fail('err_cooldown') end
-    local handle = p.settings.handle or api.defaultHandle(d, p.number)
+    local handle = p.handle
     MySQL.insert.await('INSERT INTO rsg_phone_feather (citizenid, handle, body, parent, created) VALUES (?, ?, ?, ?, ?)', { p.citizenid, handle, body, parent, os.time() })
     if Config.LogFeather then
         core:Log('phone', 'feather', { src = src, title = parent > 0 and 'Feather reply' or 'Feather post', text = body, fields = { { name = 'Handle', value = handle } } })

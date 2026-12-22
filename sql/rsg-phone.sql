@@ -7,6 +7,12 @@ CREATE TABLE IF NOT EXISTS rsg_phone_profiles (
     UNIQUE KEY phone (phone)
 ) DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS rsg_phone_handles (
+    citizenid VARCHAR(12) NOT NULL PRIMARY KEY,
+    handle VARCHAR(20) NOT NULL,
+    UNIQUE KEY handle (handle)
+) DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS rsg_phone_contacts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     citizenid VARCHAR(12) NOT NULL,

@@ -33,6 +33,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 | `CallKeepDays`, `HistoryLimit` | Call history kept and shown |
 | `MaxContacts`, `MaxMessage`, `MessageCooldown`, `MailLimit` | Limits |
 | `ChirpLength`, `ChirpCooldown`, `ChirpFeed` | Chirp limits |
+| `HandleCooldown` | Milliseconds between two changes of the Chirp name |
 | `TransferMax`, `TransferCooldown` | Bank transfer limits |
 | `TransactionKeepDays`, `TransactionLimit` | Transfer history kept and shown |
 | `MessageKeepDays`, `ChirpKeepDays` | Texts and chirps older than this are deleted on start (0 keeps them forever) |
@@ -50,10 +51,10 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 `OpenPhone()`, `ClosePhone()`, `IsPhoneOpen()`.
 
 ## Commands and keys
-`/phone` (F1), `/answercall` (Page Up), `/hangupcall` (Page Down). Players can rebind these in the FiveM key settings.
+`/phone` (F1), `/answercall` (Page Up), `/hangupcall` (Page Down). Players can rebind these in the FiveM key settings. The phone does not open over another script's page.
 
 ## Database
-Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_notes`, `rsg_phone_events`, `rsg_phone_invoices`, `rsg_phone_news`, `rsg_phone_feather`, `rsg_phone_feather_likes`, `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`, `rsg_phone_photos`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
+Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_handles` (Chirp names, unique), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_notes`, `rsg_phone_events`, `rsg_phone_invoices`, `rsg_phone_news`, `rsg_phone_feather`, `rsg_phone_feather_likes`, `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`, `rsg_phone_photos`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
 
 ## How calls work
 The server owns the call. A caller can only reach an online player with a phone who is alive, not in airplane mode and not already on a call. When the callee answers, the server puts both in the same rsg-voice call. A call ends on hang up, decline, no answer after `RingSeconds`, logout or leaving the server. Do not disturb silences ringing and message sounds but still shows the notification.
@@ -67,7 +68,7 @@ en, de, el, es, fr, ja, nl, pl, pt-br, ro
 ## Known limitations
 - Not tested on a live Enhanced server. The phone prop, animation and ringtone sounds in particular need checking in game.
 - Bank transfers need the recipient online (their money lives in the character data that rsg-core saves).
-- Chirp has no moderation tools yet, and handles are not unique.
+- Chirp has no moderation tools yet.
 - Voice has no phone audio filter (rsg-voice has none).
 - No garages or houses apps yet; rsg-framework has no resources for them.
 
@@ -140,3 +141,9 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 ## 1.9.2: fixes
 
 - Unused code removed.
+
+## 1.10.0: unique Chirp names
+- A Chirp name (also used on Feather) belongs to one character. Capitals make no difference: `Bob` and `bob` are the same name.
+- On the first start, names that several characters have are sorted out. The character whose own name it is keeps it, otherwise the one with the oldest phone. The others get a number behind it (`bob_2`) and a mail in the phone, and can choose another name in Settings.
+- Changing your name also changes it on your earlier posts.
+- New table `rsg_phone_handles`. It is created on start; with `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.

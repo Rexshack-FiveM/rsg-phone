@@ -84,3 +84,9 @@ Bank transfers (alert level from `Config.LogTransferAlert`), call endings with d
 
 ## Notifications (1.9.0)
 Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
+
+## 1.10.0: unique Chirp names
+- A Chirp name (also used on Feather) belongs to one character. Capitals make no difference: `Bob` and `bob` are the same name.
+- On the first start, names that several characters have are sorted out. The character whose own name it is keeps it, otherwise the one with the oldest phone. The others get a number behind it (`bob_2`) and a mail in the phone, and can choose another name in Settings.
+- Changing your name also changes it on your earlier posts.
+- New table `rsg_phone_handles`. It is created on start; with `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.

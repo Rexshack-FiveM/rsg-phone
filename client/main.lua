@@ -104,7 +104,7 @@ function openPhone()
 end
 
 RegisterCommand('phone', function()
-    if isOpen then closePhone() else openPhone() end
+    if isOpen then closePhone() elseif not IsNuiFocused() then openPhone() end
 end, false)
 RegisterKeyMapping('phone', L('key_phone'), 'keyboard', Config.Keys.open)
 

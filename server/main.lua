@@ -79,6 +79,104 @@ local function addMail(cid, sender, subject, body)
     return id
 end
 
+---------------------------------------------------------------- handles
+-- The name on Chirp and Feather. rsg_phone_handles holds everybody's in lower case with a unique key, so two characters can
+-- never have the same one, whatever the capitals. The spelling the player chose is kept in the profile.
+local handlesReady = false
+
+-- True when the name now belongs to this character. Safe when two players ask for the same name at once: the key decides.
+local function claimHandle(cid, handle)
+    local key = handle:lower()
+    local owner = MySQL.scalar.await('SELECT citizenid FROM rsg_phone_handles WHERE handle = ?', { key })
+    if owner then return owner == cid end
+    if MySQL.update.await('INSERT IGNORE INTO rsg_phone_handles (citizenid, handle) VALUES (?, ?)', { cid, key }) ~= 1 then
+        MySQL.update.await('UPDATE IGNORE rsg_phone_handles SET handle = ? WHERE citizenid = ?', { key, cid })
+    end
+    return MySQL.scalar.await('SELECT citizenid FROM rsg_phone_handles WHERE handle = ?', { key }) == cid
+end
+
+-- The first free one of name, name_2, name_3 and so on. take(name) says whether it could be had.
+local function freeHandle(base, number, take)
+    if take(base) then return base end
+    for i = 2, 99 do
+        local name = base:sub(1, 17) .. '_' .. i
+        if take(name) then return name end
+    end
+    local name = 'user' .. number -- phone numbers are unique
+    return take(name) and name or nil
+end
+
+-- Posts always carry the name their writer has now, so a name that was given up does not stay on somebody else's posts.
+local function renamePosts(cid, handle)
+    for _, t in ipairs({ 'chirps', 'feather' }) do
+        MySQL.update.await('UPDATE rsg_phone_' .. t .. ' SET handle = ? WHERE citizenid = ?', { handle, cid })
+    end
+end
+
+-- Phones from before names were unique. When several characters have the same one, it stays with whoever's own character name
+-- it is, and otherwise with the oldest phone. The others get a number behind it and a mail.
+local function adoptHandles()
+    local taken, has, names, pending, current = {}, {}, {}, {}, {}
+    for _, r in ipairs(MySQL.query.await('SELECT citizenid, handle FROM rsg_phone_handles') or {}) do taken[r.handle], has[r.citizenid] = true, true end
+    for _, r in ipairs(MySQL.query.await('SELECT citizenid, phone, settings, created FROM rsg_phone_profiles') or {}) do
+        if not has[r.citizenid] then pending[#pending + 1] = r end
+    end
+    if #pending == 0 then return end
+    for _, r in ipairs(MySQL.query.await("SELECT citizenid, JSON_UNQUOTE(JSON_EXTRACT(data, '$.charinfo.firstname')) AS firstname, JSON_UNQUOTE(JSON_EXTRACT(data, '$.charinfo.lastname')) AS lastname FROM rsg_characters") or {}) do
+        names[r.citizenid] = r
+    end
+    for _, r in ipairs(pending) do
+        local own = defaultHandle({ charinfo = names[r.citizenid] }, r.phone)
+        r.settings = json.decode(r.settings or '{}') or {}
+        r.handle = r.settings.handle or own
+        r.own = r.handle:lower() == own
+    end
+    table.sort(pending, function(a, b)
+        if a.own ~= b.own then return a.own end
+        if a.created ~= b.created then return a.created < b.created end
+        return a.citizenid < b.citizenid
+    end)
+    -- Names nobody has to give up go first, so a numbered name never takes one that somebody already has.
+    local again, rows, changed = {}, {}, 0
+    for _, r in ipairs(pending) do
+        local key = r.handle:lower()
+        if taken[key] then again[#again + 1] = r
+        else
+            taken[key], current[r.citizenid] = true, r.handle
+            rows[#rows + 1] = { r.citizenid, key }
+        end
+    end
+    for _, r in ipairs(again) do
+        local new = freeHandle(r.handle, r.phone, function(name)
+            if taken[name:lower()] then return false end
+            taken[name:lower()] = true
+            return true
+        end)
+        if new then
+            r.settings.handle, current[r.citizenid], changed = new, new, changed + 1
+            MySQL.update.await('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(r.settings), r.citizenid })
+            addMail(r.citizenid, L('welcome_sender'), L('handle_changed_subject'), L('handle_changed_body', r.handle, new))
+            rows[#rows + 1] = { r.citizenid, new:lower() }
+        end
+    end
+    for _, t in ipairs({ 'chirps', 'feather' }) do
+        for _, p in ipairs(MySQL.query.await('SELECT DISTINCT citizenid, handle FROM rsg_phone_' .. t) or {}) do
+            local name = current[p.citizenid]
+            if name and name ~= p.handle then renamePosts(p.citizenid, name) end
+        end
+    end
+    for i = 1, #rows, 100 do
+        local marks, values = {}, {}
+        for j = i, math.min(i + 99, #rows) do
+            marks[#marks + 1] = '(?, ?)'
+            values[#values + 1] = rows[j][1]
+            values[#values + 1] = rows[j][2]
+        end
+        MySQL.update.await('INSERT IGNORE INTO rsg_phone_handles (citizenid, handle) VALUES ' .. table.concat(marks, ', '), values)
+    end
+    print(('[rsg-phone] Chirp names are unique now: %d characters checked, %d got a new name.'):format(#pending, changed))
+end
+
 local function newNumber()
     for _ = 1, 20 do
         local n = Config.NumberPrefix
@@ -88,6 +186,7 @@ local function newNumber()
 end
 
 local function loadProfile(src)
+    while not handlesReady do Wait(200) end
     local d = player(src)
     if not d or profiles[src] then return end
     local cid = d.citizenid
@@ -101,10 +200,17 @@ local function loadProfile(src)
         MySQL.insert.await('INSERT INTO rsg_phone_profiles (citizenid, phone, settings, created) VALUES (?, ?, ?, ?)',
             { cid, number, json.encode(settings), os.time() })
     end
+    local wanted = settings.handle or defaultHandle(d, number)
+    local handle = freeHandle(wanted, number, function(name) return claimHandle(cid, name) end) or 'user' .. number
+    if handle ~= wanted then
+        settings.handle = handle
+        MySQL.update.await('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(settings), cid })
+        renamePosts(cid, handle)
+    end
     -- The player may have left during the queries.
     local now = player(src)
     if not now or now.citizenid ~= cid then return end
-    profiles[src] = { citizenid = cid, number = number, settings = settings }
+    profiles[src] = { citizenid = cid, number = number, settings = settings, handle = handle }
     byNumber[number] = src
     if created then addMail(cid, L('welcome_sender'), L('welcome_subject'), L('welcome_body', number)) end
 end
@@ -147,7 +253,7 @@ AddEventHandler('rsg-core:server:playerLoaded', function(src) loadProfile(src) e
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     local number = MySQL.scalar.await('SELECT phone FROM rsg_phone_profiles WHERE citizenid = ?', { cid })
     if number then MySQL.update('DELETE FROM rsg_phone_messages WHERE sender = ? OR receiver = ?', { number, number }) end
-    for _, t in ipairs({ 'profiles', 'contacts', 'mails', 'chirps', 'transactions', 'calls' }) do
+    for _, t in ipairs({ 'profiles', 'contacts', 'mails', 'chirps', 'transactions', 'calls', 'handles' }) do
         MySQL.update('DELETE FROM rsg_phone_' .. t .. ' WHERE citizenid = ?', { cid })
     end
 end)
@@ -156,6 +262,9 @@ AddEventHandler('playerDropped', function() cleanup(source) end)
 
 MySQL.ready(function()
     if Config.AutoDatabase then ensureTables() end
+    local ok, err = pcall(adoptHandles)
+    if not ok then print(('^1[rsg-phone] Chirp names: %s^0'):format(tostring(err))) end
+    handlesReady = true
     for _, id in ipairs(GetPlayers()) do loadProfile(tonumber(id)) end
 end)
 
@@ -168,12 +277,10 @@ end)
 Callback.register('init', function(src)
     local p, err = ctx(src)
     if not p then return fail(err) end
-    local d = player(src)
-    if not d then return fail('err_invalid') end
     local contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid })
     local settings = p.settings
     return {
-        ok = true, number = p.number, handle = settings.handle or defaultHandle(d, p.number),
+        ok = true, number = p.number, handle = p.handle,
         settings = { background = settings.background or 1, dnd = settings.dnd == true, airplane = settings.airplane == true, theme = settings.theme },
         locked = settings.lock ~= nil,
         contacts = contacts,
@@ -191,16 +298,25 @@ Callback.register('saveSettings', function(src, s)
     if not d or type(s) ~= 'table' then return fail('err_invalid') end
     local bg = math.tointeger(s.background)
     if not bg or bg < 1 or bg > #Config.Backgrounds then bg = p.settings.background or 1 end
-    local handle
-    if type(s.handle) == 'string' and s.handle ~= '' then
+    -- An empty name gives the one of the character back.
+    local handle = p.handle
+    if s.handle == '' then handle = defaultHandle(d, p.number)
+    elseif type(s.handle) == 'string' then
         if not s.handle:match('^[%w_]+$') or #s.handle < 3 or #s.handle > 20 then return fail('err_invalid') end
         handle = s.handle
+    end
+    if handle ~= p.handle then
+        if not ready(src, 'handle', Config.HandleCooldown) then return fail('err_cooldown') end
+        if s.handle == '' then handle = freeHandle(handle, p.number, function(name) return claimHandle(p.citizenid, name) end) or p.handle
+        elseif not claimHandle(p.citizenid, handle) then return fail('err_handle_taken') end
+        p.handle = handle
+        renamePosts(p.citizenid, handle)
     end
     local theme = s.theme == 'light' and 'light' or nil
     p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true, theme = theme, lock = p.settings.lock }
     MySQL.update('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(p.settings), p.citizenid })
     if p.settings.airplane and callOf[src] then finish(callOf[src], 'hangup') end
-    return { ok = true, handle = handle or defaultHandle(d, p.number) }
+    return { ok = true, handle = handle }
 end)
 
 ---------------------------------------------------------------- contacts
@@ -418,9 +534,7 @@ Callback.register('chirpPost', function(src, body)
     body = cleanText(body, Config.ChirpLength)
     if not body then return fail('err_invalid') end
     if not ready(src, 'chirp', Config.ChirpCooldown) then return fail('err_cooldown') end
-    local d = player(src)
-    if not d then return fail('err_invalid') end
-    local handle, now = p.settings.handle or defaultHandle(d, p.number), os.time()
+    local handle, now = p.handle, os.time()
     local id = MySQL.insert.await('INSERT INTO rsg_phone_chirps (citizenid, handle, body, created) VALUES (?, ?, ?, ?)', { p.citizenid, handle, body, now })
     for other, op in pairs(profiles) do
         if not op.settings.airplane then
@@ -496,4 +610,4 @@ exports('SendMail', function(target, sender, subject, body)
 end)
 
 -- Shared with server/apps.lua (loaded after this file).
-PhoneAPI = { ctx = ctx, fail = fail, ready = ready, cleanText = cleanText, cleanNumber = cleanNumber, defaultHandle = defaultHandle, contactName = contactName, hasPhone = hasPhone, profiles = profiles, byNumber = byNumber, player = player }
+PhoneAPI = { ctx = ctx, fail = fail, ready = ready, cleanText = cleanText, cleanNumber = cleanNumber, contactName = contactName, hasPhone = hasPhone, profiles = profiles, byNumber = byNumber, player = player }

@@ -23,6 +23,7 @@ Config.MailLimit = 50 -- mails shown
 Config.ChirpLength = 200
 Config.ChirpCooldown = 15000
 Config.ChirpFeed = 40
+Config.HandleCooldown = 10000 -- ms between two changes of the Chirp name
 
 Config.TransferMax = 50000
 Config.TransferCooldown = 5000
