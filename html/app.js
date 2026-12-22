@@ -75,7 +75,7 @@ function go(view, params = {}) {
 
 function topbar(title, back, ...actions) {
   return h('div', { class: 'topbar' },
-    back ? h('button', { class: 'btn small', text: '‹', onclick: () => go(back) }) : null,
+    back ? h('button', { class: 'btn small', text: '‹', title: t('back'), 'aria-label': t('back'), onclick: () => go(back) }) : null,
     h('h2', { text: title }), ...actions)
 }
 
@@ -111,7 +111,7 @@ const views = {
     const symbol = { out: '↗', in: '↙', missed: '✖' }
     for (const c of r.list) {
       recents.append(h('div', { class: 'row', onclick: () => set(c.number) },
-        h('div', { text: symbol[c.kind] || '•', style: c.kind === 'missed' ? 'color:#f87171' : '' }),
+        h('div', { text: symbol[c.kind] || '•', style: c.kind === 'missed' ? 'color:#fb923c' : '' }),
         h('div', { class: 'grow' }, h('div', { class: 'title', text: nameFor(c.number) }), h('div', { class: 'sub', text: fmtTime(c.created) }))))
     }
   },
@@ -127,7 +127,7 @@ const views = {
       S.init.contacts = r.contacts
       go('contacts')
     } }))
-    ui.body.append(topbar(t('app_contacts'), 'home', h('button', { class: 'btn small', text: '+', onclick: () => { form.hidden = !form.hidden } })), form, h('div', { style: 'height:8px' }), list)
+    ui.body.append(topbar(t('app_contacts'), 'home', h('button', { class: 'btn small', text: '+', title: t('add'), 'aria-label': t('add'), onclick: () => { form.hidden = !form.hidden } })), form, h('div', { style: 'height:8px' }), list)
     if (!S.init.contacts.length) return list.append(emptyText('no_contacts'))
     for (const c of S.init.contacts) {
       list.append(h('div', { class: 'row' },
@@ -151,7 +151,7 @@ const views = {
       const n = number.value.replace(/\D/g, '')
       if (n.length >= 3) go('thread', { number: n })
     } }))
-    ui.body.append(topbar(t('app_messages'), 'home', h('button', { class: 'btn small', text: '✎', onclick: () => { form.hidden = !form.hidden } })), form, h('div', { style: 'height:8px' }), list)
+    ui.body.append(topbar(t('app_messages'), 'home', h('button', { class: 'btn small', text: '✎', title: t('message'), 'aria-label': t('message'), onclick: () => { form.hidden = !form.hidden } })), form, h('div', { style: 'height:8px' }), list)
     const r = await rpc('conversations')
     if (S.view !== 'messages') return
     if (!r.ok || !r.list.length) return list.append(emptyText('no_messages'))
@@ -230,7 +230,7 @@ const views = {
         const out = x.kind === 'out'
         history.append(h('div', { class: 'row' },
           h('div', { class: 'grow' }, h('div', { class: 'title', text: t(out ? 'tx_out' : 'tx_in', nameFor(x.number)) }), h('div', { class: 'sub', text: fmtTime(x.created) })),
-          h('b', { text: (out ? '-' : '+') + money(x.amount), style: `color:${out ? '#f87171' : '#4ade80'}` })))
+          h('b', { text: (out ? '-' : '+') + money(x.amount), style: `color:${out ? '#fb923c' : '#2dd4bf'}` })))
       }
     }
     ui.body.append(topbar(t('app_bank'), 'home'),

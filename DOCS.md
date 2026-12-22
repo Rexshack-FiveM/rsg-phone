@@ -131,3 +131,8 @@ The green and red buttons use a bluish green (`#007a5a`) and a vermillion (`#b84
 
 ## Notifications (1.9.0)
 Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
+
+## 1.9.1: fixes
+
+- Bank history and missed calls use teal and orange instead of green and red.
+- The back, add contact and new message buttons have labels.

@@ -73,6 +73,11 @@ The app tiles and buttons use a built-in outline icon set (`html/icons.js`, SVG 
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 
+## 1.9.1: fixes
+
+- Bank history and missed calls use teal and orange instead of green and red.
+- The back, add contact and new message buttons have labels.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
