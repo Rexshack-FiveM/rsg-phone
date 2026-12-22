@@ -136,3 +136,7 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 - Bank history and missed calls use teal and orange instead of green and red.
 - The back, add contact and new message buttons have labels.
+
+## 1.9.2: fixes
+
+- Unused code removed.

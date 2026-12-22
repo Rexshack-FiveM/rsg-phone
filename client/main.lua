@@ -182,7 +182,7 @@ end)
 local endMessages = {
     hangup = 'call_ended', dropped = 'call_ended', declined = 'call_declined', cancelled = 'call_cancelled', no_answer = 'call_no_answer',
 }
-RegisterNetEvent('rsg-phone:client:callEnded', function(_, reason, wasCallee)
+RegisterNetEvent('rsg-phone:client:callEnded', function(_, reason)
     ringing = false
     local old = call
     call = nil
