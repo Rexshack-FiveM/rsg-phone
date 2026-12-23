@@ -44,7 +44,7 @@ local function pose()
         RequestModel(model)
         local timeout = GetGameTimer() + 2000
         while not HasModelLoaded(model) and GetGameTimer() < timeout do Wait(0) end
-        if not HasModelLoaded(model) then return end
+        if not HasModelLoaded(model) or prop or not (isOpen or call) then return end -- put away, or made by another call, while loading
         local c = GetEntityCoords(ped)
         prop = CreateObject(model, c.x, c.y, c.z + 0.2, true, true, false)
         SetModelAsNoLongerNeeded(model)
@@ -84,6 +84,7 @@ function openPhone()
     if not init or not init.ok then
         return notify(L((init and init.err) or 'err_generic'), 'error')
     end
+    if isOpen then return end -- the key was pressed twice before the server answered
     isOpen = true
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(true)

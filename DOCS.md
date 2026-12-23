@@ -147,3 +147,8 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - On the first start, names that several characters have are sorted out. The character whose own name it is keeps it, otherwise the one with the oldest phone. The others get a number behind it (`bob_2`) and a mail in the phone, and can choose another name in Settings.
 - Changing your name also changes it on your earlier posts.
 - New table `rsg_phone_handles`. It is created on start; with `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.
+
+## 1.10.1: fixes
+
+- Closing the phone right after opening it no longer leaves it in the character's hand.
+- Old bills are deleted once an hour instead of every time somebody opens the Bills app.

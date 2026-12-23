@@ -178,10 +178,17 @@ Callback.register('billSend', function(src, number, amount, reason)
     return { ok = true }
 end)
 
+CreateThread(function() -- old bills go once an hour
+    Wait(15000) -- the tables are created in MySQL.ready
+    while true do
+        MySQL.update('DELETE FROM rsg_phone_invoices WHERE created < ?', { os.time() - Config.Billing.keepDays * 86400 })
+        Wait(3600000)
+    end
+end)
+
 Callback.register('bills', function(src)
     local p, err = ctx(src)
     if not p then return fail(err) end
-    MySQL.update('DELETE FROM rsg_phone_invoices WHERE created < ?', { os.time() - Config.Billing.keepDays * 86400 })
     return { ok = true,
         incoming = MySQL.query.await('SELECT id, from_name AS name, amount, reason, status, created FROM rsg_phone_invoices WHERE to_cid = ? ORDER BY id DESC LIMIT 30', { p.citizenid }),
         outgoing = jobAllowed(Config.Billing.jobs, src) and MySQL.query.await('SELECT id, to_name AS name, amount, reason, status, created FROM rsg_phone_invoices WHERE from_cid = ? ORDER BY id DESC LIMIT 30', { p.citizenid }) or {},

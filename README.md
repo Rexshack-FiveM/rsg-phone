@@ -78,6 +78,11 @@ Bank transfers (alert level from `Config.LogTransferAlert`), call endings with d
 - Bank history and missed calls use teal and orange instead of green and red.
 - The back, add contact and new message buttons have labels.
 
+## 1.10.1: fixes
+
+- Closing the phone right after opening it no longer leaves it in the character's hand.
+- Old bills are deleted once an hour instead of every time somebody opens the Bills app.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
