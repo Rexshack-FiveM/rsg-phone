@@ -91,7 +91,7 @@ function openPhone()
     holdControls()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
-        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started',
+        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started', homes = GetResourceState('rsg-housing') == 'started',
         clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
     })
     CreateThread(pose)
@@ -150,6 +150,16 @@ RegisterNUICallback('mechanic', function(_, cb)
     CreateThread(function()
         Wait(150)
         pcall(function() exports['rsg-mechanic']:Open() end)
+    end)
+end)
+
+-- The Homes app lives in rsg-housing and works the same way.
+RegisterNUICallback('homes', function(_, cb)
+    cb({})
+    closePhone()
+    CreateThread(function()
+        Wait(150)
+        pcall(function() exports['rsg-housing']:Open() end)
     end)
 end)
 

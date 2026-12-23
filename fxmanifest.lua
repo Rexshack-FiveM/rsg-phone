@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-phone'
 author 'RexShack'
-version '1.11.0'
+version '1.12.0'
 repository 'https://github.com/Rexshack-FiveM/rsg-phone'
 description 'RSG phone for FiveM for GTA V Enhanced: calls, messages, mail, bank, chirp, services, notes, calendar, camera and more'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua' }

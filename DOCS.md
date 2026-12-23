@@ -3,7 +3,7 @@
 > **For FiveM for GTA V Enhanced only.**
 
 ## Overview
-A phone with eight apps, plus one each for rsg-taxi and rsg-mechanic. All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
+A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housing. All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
 
 | App | What it does |
 |---|---|
@@ -17,6 +17,7 @@ A phone with eight apps, plus one each for rsg-taxi and rsg-mechanic. All data i
 | Settings | Background, Chirp handle, do not disturb, airplane mode |
 | Taxi | Only shown while rsg-taxi is running. Closes the phone and opens the rsg-taxi booking screen (`exports['rsg-taxi']:Open()`) |
 | Mechanic | Only shown while rsg-mechanic is running. Closes the phone and opens its window to call a mechanic (`exports['rsg-mechanic']:Open()`) |
+| Homes | Only shown while rsg-housing is running. Closes the phone and opens the page with homes (`exports['rsg-housing']:Open()`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -156,3 +157,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 ## 1.11.0: Mechanic app
 New app **Mechanic**, shown while rsg-mechanic is running. It closes the phone and opens the window to call a mechanic.
+
+## 1.12.0: Homes app
+New app **Homes**, shown while rsg-housing is running. It closes the phone and opens the page with homes for sale and your own homes.
