@@ -2,7 +2,7 @@
 
 > **For FiveM for GTA V Enhanced only.** Not tested on a live server.
 
-A phone for the RSG framework, inspired by the app set of qb-phone (the code is original). Phone, Contacts, Messages, Mail, Bank, Chirp, Services and Settings, plus a Taxi app when rsg-taxi is installed.
+A phone for the RSG framework, inspired by the app set of qb-phone (the code is original). Phone, Contacts, Messages, Mail, Bank, Chirp, Services and Settings, plus a Taxi app when rsg-taxi is installed and a Mechanic app when rsg-mechanic is.
 
 - Every character gets a phone number the first time they use the framework with this resource running.
 - Calls use rsg-voice (`SetCall`), so both callers hear each other wherever they are.
@@ -95,3 +95,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - On the first start, names that several characters have are sorted out. The character whose own name it is keeps it, otherwise the one with the oldest phone. The others get a number behind it (`bob_2`) and a mail in the phone, and can choose another name in Settings.
 - Changing your name also changes it on your earlier posts.
 - New table `rsg_phone_handles`. It is created on start; with `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.
+
+## 1.11.0: Mechanic app
+New app **Mechanic**, shown while rsg-mechanic is running. It closes the phone and opens the window to call a mechanic.

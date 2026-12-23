@@ -3,7 +3,7 @@
 > **For FiveM for GTA V Enhanced only.**
 
 ## Overview
-A phone with eight apps (nine with rsg-taxi). All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
+A phone with eight apps, plus one each for rsg-taxi and rsg-mechanic. All data is read and written on the server; the NUI only displays it. Everything typed is shown as plain text.
 
 | App | What it does |
 |---|---|
@@ -16,6 +16,7 @@ A phone with eight apps (nine with rsg-taxi). All data is read and written on th
 | Services | Counts players per job and sends them an alert with your position (sets a waypoint for them) |
 | Settings | Background, Chirp handle, do not disturb, airplane mode |
 | Taxi | Only shown while rsg-taxi is running. Closes the phone and opens the rsg-taxi booking screen (`exports['rsg-taxi']:Open()`) |
+| Mechanic | Only shown while rsg-mechanic is running. Closes the phone and opens its window to call a mechanic (`exports['rsg-mechanic']:Open()`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -152,3 +153,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 - Closing the phone right after opening it no longer leaves it in the character's hand.
 - Old bills are deleted once an hour instead of every time somebody opens the Bills app.
+
+## 1.11.0: Mechanic app
+New app **Mechanic**, shown while rsg-mechanic is running. It closes the phone and opens the window to call a mechanic.

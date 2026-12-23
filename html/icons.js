@@ -8,6 +8,7 @@ const ICONS = {
   chirp: ['M12 4a8 8 0 1 0 4 14.9L20 20l-1.2-4A8 8 0 0 0 12 4z', 'M8.5 12h.01', 'M12 12h.01', 'M15.5 12h.01'],
   services: ['M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z', 'M12 8v4', 'M12 15.2h.01'],
   taxi: ['M4 15l1.6-5.2A2 2 0 0 1 7.5 8.4h9a2 2 0 0 1 1.9 1.4L20 15', 'M3 15h18v3.5H3z', 'M9.5 5h5', 'M7.5 18.5h.01', 'M16.5 18.5h.01'],
+  mechanic: ['M20.5 7.2a4.8 4.8 0 0 1-6.6 5.1l-6.6 6.6a2.1 2.1 0 0 1-3-3l6.6-6.6A4.8 4.8 0 0 1 16.8 3.5L14 6.3l.7 3 3 .7z'],
   settings: ['M4 7h10', 'M18 7h2', 'M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M4 17h2', 'M10 17h10', 'M8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
   notes: ['M6 3h9l4 4v14H6z', 'M14.5 3v4.5H19', 'M9 12h7', 'M9 16h7'],
   calendar: ['M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
@@ -42,7 +43,7 @@ const ICONS = {
 }
 // Solid tile colours (white icon on each, readable on the dark and the light phone).
 const TILE = {
-  phone: '#15803d', contacts: '#c2410c', messages: '#0369a1', mail: '#1d4ed8', bank: '#0e7490', chirp: '#0284c7', services: '#b91c1c', taxi: '#a16207',
+  phone: '#15803d', contacts: '#c2410c', messages: '#0369a1', mail: '#1d4ed8', bank: '#0e7490', chirp: '#0284c7', services: '#b91c1c', taxi: '#a16207', mechanic: '#b45309',
   settings: '#475569', notes: '#a16207', calendar: '#b91c1c', calculator: '#3f3f46', clock: '#0f766e', weather: '#0369a1', bills: '#115e59', news: '#9a3412',
   darkchat: '#1f2937', maps: '#1d4ed8', feather: '#6d28d9', groups: '#0e7490', vehicles: '#334155', dealership: '#b45309', reputation: '#7e22ce', economy: '#047857', casino: '#9f1239', camera: '#334155', gallery: '#a21caf',
 }
