@@ -497,7 +497,7 @@ Callback.register('transfer', function(src, number, amount)
     if d.money.bank < amount + fee then return fail('err_insufficient') end
     if not core:RemoveMoney(src, 'bank', amount, 'transfer:phone_out') then return fail('err_insufficient') end
     if not core:AddMoney(target, 'bank', amount, 'transfer:phone_in') then
-        core:AddMoney(src, 'bank', amount, 'refund:phone') -- give it back
+        core:AddMoney(src, 'bank', amount, 'transfer:phone_back') -- give it back
         return fail('err_offline')
     end
     if fee > 0 and core:RemoveMoney(src, 'bank', fee, 'fee:transfer') then Economy.Deposit(fee, 'transfer fee') else fee = 0 end

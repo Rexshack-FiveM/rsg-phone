@@ -91,7 +91,7 @@ function openPhone()
     holdControls()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
-        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started', homes = GetResourceState('rsg-housing') == 'started',
+        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started', homes = GetResourceState('rsg-housing') == 'started', goods = GetResourceState('rsg-importexport') == 'started',
         clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
     })
     CreateThread(pose)
@@ -160,6 +160,16 @@ RegisterNUICallback('homes', function(_, cb)
     CreateThread(function()
         Wait(150)
         pcall(function() exports['rsg-housing']:Open() end)
+    end)
+end)
+
+-- The Goods app lives in rsg-importexport and works the same way.
+RegisterNUICallback('goods', function(_, cb)
+    cb({})
+    closePhone()
+    CreateThread(function()
+        Wait(150)
+        pcall(function() exports['rsg-importexport']:Open() end)
     end)
 end)
 

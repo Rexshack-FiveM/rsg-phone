@@ -101,3 +101,6 @@ New app **Mechanic**, shown while rsg-mechanic is running. It closes the phone a
 
 ## 1.12.0: Homes app
 New app **Homes**, shown while rsg-housing is running. It closes the phone and opens the page with homes for sale and your own homes.
+
+## 1.13.0: Goods app
+New app **Goods**, shown while rsg-importexport is running. It closes the phone and opens the page to order goods from the import and export company.

@@ -18,6 +18,7 @@ A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housin
 | Taxi | Only shown while rsg-taxi is running. Closes the phone and opens the rsg-taxi booking screen (`exports['rsg-taxi']:Open()`) |
 | Mechanic | Only shown while rsg-mechanic is running. Closes the phone and opens its window to call a mechanic (`exports['rsg-mechanic']:Open()`) |
 | Homes | Only shown while rsg-housing is running. Closes the phone and opens the page with homes (`exports['rsg-housing']:Open()`) |
+| Goods | Only shown while rsg-importexport is running. Closes the phone and opens the page to order goods (`exports['rsg-importexport']:Open()`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -160,3 +161,9 @@ New app **Mechanic**, shown while rsg-mechanic is running. It closes the phone a
 
 ## 1.12.0: Homes app
 New app **Homes**, shown while rsg-housing is running. It closes the phone and opens the page with homes for sale and your own homes.
+
+## 1.12.1: economy
+Money given back after a failed transfer or bill uses `transfer:phone_back` and `transfer:invoice_back`, because the payment before it was neutral too.
+
+## 1.13.0: Goods app
+New app **Goods**, shown while rsg-importexport is running. It closes the phone and opens the page to order goods from the import and export company.
