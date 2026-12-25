@@ -108,7 +108,7 @@ Added while bringing rsg-phone closer to sky_phone (written from scratch, no cod
 
 ## Linked apps (1.7.0)
 Read-only views of other resources. An app is hidden when its resource is not started. Nothing here changes money, cars or reputation.
-- **Vehicles** (rsg-dealership): your cars with owned or financed status, parked or out, locked state, fuel and condition, the hire purchase balance, time to the next payment and missed payments. A car that is out has a button that marks it on the map (the server gives the position only for your own cars).
+- **Vehicles** (rsg-dealership): your cars with owned or financed status, where each one is (garage, home, dealership, impound lot or out), locked state, fuel and condition, the hire purchase balance, time to the next payment and missed payments. Every car has a button that marks it, or the garage it is in, on the map (the server gives the position only for your own cars).
 - **Dealership** (rsg-dealership): every model with its current price and stock.
 - **Reputation** (rsg-reputation): your level and points on each track and the perks you qualify for (`Config.Linked.tracks`, `Config.Linked.perks`).
 - **Economy** (rsg-economy): sales tax, income tax, transfer and withdrawal fees, the price multiplier and the treasury.
@@ -167,3 +167,6 @@ Money given back after a failed transfer or bill uses `transfer:phone_back` and 
 
 ## 1.13.0: Goods app
 New app **Goods**, shown while rsg-importexport is running. It closes the phone and opens the page to order goods from the import and export company.
+
+## 1.14.0: where your cars are
+The Vehicles app names the garage, home, dealership or impound lot each car is at, with a button that sets the route. Needs rsg-dealership 1.12.0; with an older version it shows Parked or Out as before.

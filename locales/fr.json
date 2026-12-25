@@ -256,5 +256,9 @@
   "gal_newer": "Plus récentes",
   "gal_older": "Plus anciennes",
   "err_photo_full": "Ta galerie est pleine. Supprime d'abord une photo.",
-  "err_photo_failed": "La photo n'a pas pu être prise."
+  "err_photo_failed": "La photo n'a pas pu être prise.",
+  "veh_at_dealer": "Chez le concessionnaire",
+  "veh_at_garage": "Garage : %s",
+  "veh_at_home": "Domicile : %s",
+  "veh_at_impound": "Fourrière : %s"
 }

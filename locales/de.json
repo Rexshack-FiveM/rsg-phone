@@ -256,5 +256,9 @@
   "gal_newer": "Neuer",
   "gal_older": "Älter",
   "err_photo_full": "Deine Galerie ist voll. Lösche zuerst ein Foto.",
-  "err_photo_failed": "Das Foto konnte nicht aufgenommen werden."
+  "err_photo_failed": "Das Foto konnte nicht aufgenommen werden.",
+  "veh_at_dealer": "Im Autohaus",
+  "veh_at_garage": "Garage: %s",
+  "veh_at_home": "Zuhause: %s",
+  "veh_at_impound": "Abschlepphof: %s"
 }

@@ -256,5 +256,9 @@
   "gal_newer": "Mai noi",
   "gal_older": "Mai vechi",
   "err_photo_full": "Galeria este plină. Șterge mai întâi o fotografie.",
-  "err_photo_failed": "Fotografia nu a putut fi făcută."
+  "err_photo_failed": "Fotografia nu a putut fi făcută.",
+  "veh_at_dealer": "La dealer",
+  "veh_at_garage": "Garaj: %s",
+  "veh_at_home": "Acasă: %s",
+  "veh_at_impound": "Parc de reținere: %s"
 }

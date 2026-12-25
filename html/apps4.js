@@ -17,6 +17,13 @@ function meter(label, value) {
   return h('div', { class: 'sub', text: `${label}: ${value}%  ${'█'.repeat(Math.round(value / 10))}${'░'.repeat(10 - Math.round(value / 10))}` })
 }
 
+// Where a car is: outside, or the place that keeps it. rsg-dealership 1.12.0 sends where; older ones only out.
+function carPlace(c) {
+  if (c.out) return `${t('veh_out')} · ${t(c.locked ? 'veh_locked' : 'veh_unlocked')}`
+  const w = c.where
+  return w ? t('veh_at_' + w.kind, w.label || '') : t('veh_parked')
+}
+
 views.vehicles = async ui => {
   const list = h('div')
   ui.body.append(topbar(t('app_vehicles'), 'home'), list)
@@ -27,10 +34,11 @@ views.vehicles = async ui => {
   for (const c of r.list) {
     list.append(h('div', { class: 'row', style: 'flex-direction:column;align-items:stretch' },
       h('div', { class: 'title', text: `${c.label} · ${c.plate}` }),
-      h('div', { class: 'sub', text: `${t('status_' + c.status)} · ${c.out ? t('veh_out') : t('veh_parked')}${c.out ? ' · ' + t(c.locked ? 'veh_locked' : 'veh_unlocked') : ''}` }),
+      h('div', { class: 'title', style: 'font-weight:500;font-size:14px;margin:2px 0', icon: 'pin', iconSize: 14, text: carPlace(c) }),
+      h('div', { class: 'sub', text: t('status_' + c.status) }),
       meter(t('veh_fuel'), c.fuel), meter(t('veh_health'), c.health),
       c.status === 'financed' ? h('div', { class: 'sub', text: `${t('veh_balance')}: ${money(c.balance)} · ${t('veh_next')}: ${span(c.nextIn)}${c.missed > 0 ? ' · ' + t('veh_missed') + ': ' + c.missed : ''}` }) : null,
-      c.out && c.x != null ? h('button', { class: 'btn small', icon: 'pin', text: t('veh_locate'), onclick: () => fetch(`https://${GetParentResourceName()}/waypointXY`, { method: 'POST', body: JSON.stringify({ x: c.x, y: c.y }) }) }) : null))
+      c.x != null ? h('button', { class: 'btn small', icon: 'pin', text: t('veh_locate'), onclick: () => fetch(`https://${GetParentResourceName()}/waypointXY`, { method: 'POST', body: JSON.stringify({ x: c.x, y: c.y }) }) }) : null))
   }
 }
 

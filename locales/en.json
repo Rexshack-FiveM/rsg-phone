@@ -256,5 +256,9 @@
   "gal_newer": "Newer",
   "gal_older": "Older",
   "err_photo_full": "Your gallery is full. Delete a photo first.",
-  "err_photo_failed": "The photo could not be taken."
+  "err_photo_failed": "The photo could not be taken.",
+  "veh_at_dealer": "At the dealership",
+  "veh_at_garage": "Garage: %s",
+  "veh_at_home": "Home: %s",
+  "veh_at_impound": "Impound lot: %s"
 }

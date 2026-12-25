@@ -256,5 +256,9 @@
   "gal_newer": "Nieuwer",
   "gal_older": "Ouder",
   "err_photo_full": "Je galerij is vol. Verwijder eerst een foto.",
-  "err_photo_failed": "De foto kon niet worden gemaakt."
+  "err_photo_failed": "De foto kon niet worden gemaakt.",
+  "veh_at_dealer": "Bij de dealer",
+  "veh_at_garage": "Garage: %s",
+  "veh_at_home": "Thuis: %s",
+  "veh_at_impound": "Sleepdepot: %s"
 }

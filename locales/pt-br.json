@@ -256,5 +256,9 @@
   "gal_newer": "Mais novas",
   "gal_older": "Mais antigas",
   "err_photo_full": "Sua galeria está cheia. Apague uma foto primeiro.",
-  "err_photo_failed": "Não foi possível tirar a foto."
+  "err_photo_failed": "Não foi possível tirar a foto.",
+  "veh_at_dealer": "Na concessionária",
+  "veh_at_garage": "Garagem: %s",
+  "veh_at_home": "Casa: %s",
+  "veh_at_impound": "Pátio de apreensão: %s"
 }

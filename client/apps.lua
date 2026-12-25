@@ -61,7 +61,7 @@ RegisterNetEvent('rsg-phone:client:groupAdded', function(data)
     SendNUIMessage({ action = 'notif', text = text })
 end)
 
--- Vehicles app: set a waypoint at coordinates the server gave for the player's own car.
+-- Vehicles app: set a waypoint at the player's own car, or at the garage that keeps it. The server gave the position.
 RegisterNUICallback('waypointXY', function(data, cb)
     cb({})
     local x, y = tonumber(data and data.x), tonumber(data and data.y)

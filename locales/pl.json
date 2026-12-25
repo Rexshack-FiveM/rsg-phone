@@ -256,5 +256,9 @@
   "gal_newer": "Nowsze",
   "gal_older": "Starsze",
   "err_photo_full": "Galeria jest pełna. Najpierw usuń zdjęcie.",
-  "err_photo_failed": "Nie udało się zrobić zdjęcia."
+  "err_photo_failed": "Nie udało się zrobić zdjęcia.",
+  "veh_at_dealer": "W salonie",
+  "veh_at_garage": "Garaż: %s",
+  "veh_at_home": "Dom: %s",
+  "veh_at_impound": "Parking depozytowy: %s"
 }

@@ -256,5 +256,9 @@
   "gal_newer": "新しい順",
   "gal_older": "古い順",
   "err_photo_full": "ギャラリーがいっぱいです。先に写真を削除してください。",
-  "err_photo_failed": "写真を撮れませんでした。"
+  "err_photo_failed": "写真を撮れませんでした。",
+  "veh_at_dealer": "販売店",
+  "veh_at_garage": "ガレージ: %s",
+  "veh_at_home": "自宅: %s",
+  "veh_at_impound": "車両保管所: %s"
 }
