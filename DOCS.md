@@ -20,6 +20,7 @@ A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housin
 | Homes | Only shown while rsg-housing is running. Closes the phone and opens the page with homes (`exports['rsg-housing']:Open()`) |
 | Goods | Only shown while rsg-importexport is running. Closes the phone and opens the page to order goods (`exports['rsg-importexport']:Open()`) |
 | Cameras | Only shown while rsg-cctv is running. Closes the phone and opens the page of your security cameras (`exports['rsg-cctv']:Open('mine')`) |
+| Races | Only shown while rsg-races is running. Closes the phone and opens the page with races (`exports['rsg-races']:Open()`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -177,3 +178,6 @@ New app **Cameras**, shown while rsg-cctv is running. It closes the phone and op
 
 ## 1.16.0: fire department
 The Services app can call the fire department (job `fire`, rsg-firefighter). New server event for the resource of a job: `rsg-phone:server:alert (src, job, text, coords)`, sent after an alert reached somebody.
+
+## 1.17.0: Races app
+New app **Races**, shown while rsg-races is running. It closes the phone and opens the page with routes, open races and leaderboards (`exports['rsg-races']:Open()`).

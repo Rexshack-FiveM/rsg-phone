@@ -91,7 +91,7 @@ function openPhone()
     holdControls()
     SendNUIMessage({
         action = 'open', labels = labels, backgrounds = Config.Backgrounds, init = init, money = player.money,
-        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started', homes = GetResourceState('rsg-housing') == 'started', goods = GetResourceState('rsg-importexport') == 'started', cctv = GetResourceState('rsg-cctv') == 'started',
+        call = call, services = #Config.Services > 0, taxi = GetResourceState('rsg-taxi') == 'started', mechanic = GetResourceState('rsg-mechanic') == 'started', homes = GetResourceState('rsg-housing') == 'started', goods = GetResourceState('rsg-importexport') == 'started', cctv = GetResourceState('rsg-cctv') == 'started', races = GetResourceState('rsg-races') == 'started',
         clock = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
     })
     CreateThread(pose)
@@ -180,6 +180,16 @@ RegisterNUICallback('cctv', function(_, cb)
     CreateThread(function()
         Wait(150)
         pcall(function() exports['rsg-cctv']:Open('mine') end)
+    end)
+end)
+
+-- The Races app lives in rsg-races and works the same way.
+RegisterNUICallback('races', function(_, cb)
+    cb({})
+    closePhone()
+    CreateThread(function()
+        Wait(150)
+        pcall(function() exports['rsg-races']:Open() end)
     end)
 end)
 

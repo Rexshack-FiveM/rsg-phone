@@ -113,3 +113,6 @@ New app **Homes**, shown while rsg-housing is running. It closes the phone and o
 
 ## 1.13.0: Goods app
 New app **Goods**, shown while rsg-importexport is running. It closes the phone and opens the page to order goods from the import and export company.
+
+## 1.17.0: Races app
+New app **Races**, shown while rsg-races is running. It closes the phone and opens the page with routes, open races and leaderboards (`exports['rsg-races']:Open()`).
