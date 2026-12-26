@@ -19,6 +19,7 @@ A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housin
 | Mechanic | Only shown while rsg-mechanic is running. Closes the phone and opens its window to call a mechanic (`exports['rsg-mechanic']:Open()`) |
 | Homes | Only shown while rsg-housing is running. Closes the phone and opens the page with homes (`exports['rsg-housing']:Open()`) |
 | Goods | Only shown while rsg-importexport is running. Closes the phone and opens the page to order goods (`exports['rsg-importexport']:Open()`) |
+| Cameras | Only shown while rsg-cctv is running. Closes the phone and opens the page of your security cameras (`exports['rsg-cctv']:Open('mine')`) |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -170,3 +171,6 @@ New app **Goods**, shown while rsg-importexport is running. It closes the phone 
 
 ## 1.14.0: where your cars are
 The Vehicles app names the garage, home, dealership or impound lot each car is at, with a button that sets the route. Needs rsg-dealership 1.12.0; with an older version it shows Parked or Out as before.
+
+## 1.15.0: Cameras app
+New app **Cameras**, shown while rsg-cctv is running. It closes the phone and opens the page with your own security cameras and those you may watch (`exports['rsg-cctv']:Open('mine')`). The app that takes pictures is still called Camera.

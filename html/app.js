@@ -67,6 +67,7 @@ const APPS = [
   { id: 'mechanic', color: '#f59e0b' },
   { id: 'homes', color: '#2563eb' },
   { id: 'goods', color: '#0f766e' },
+  { id: 'cctv', color: '#4338ca' },
   { id: 'settings', color: '#6b7280' },
 ]
 
@@ -88,8 +89,8 @@ const emptyText = key => h('div', { class: 'muted', text: t(key) })
 const views = {
   home(ui) {
     const badge = { messages: S.init.unreadMessages, mail: S.init.unreadMail }
-    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (a.id !== 'mechanic' || S.mechanic) && (a.id !== 'homes' || S.homes) && (a.id !== 'goods' || S.goods) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
-      h('div', { class: 'app', onclick: () => (a.id === 'taxi' || a.id === 'mechanic' || a.id === 'homes' || a.id === 'goods' ? post(a.id) : go(a.id)) },
+    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (a.id !== 'mechanic' || S.mechanic) && (a.id !== 'homes' || S.homes) && (a.id !== 'goods' || S.goods) && (a.id !== 'cctv' || S.cctv) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
+      h('div', { class: 'app', onclick: () => (a.id === 'taxi' || a.id === 'mechanic' || a.id === 'homes' || a.id === 'goods' || a.id === 'cctv' ? post(a.id) : go(a.id)) },
         h('div', { class: 'icon', style: `background:${TILE[a.id] || a.color}` }, svgIcon(a.id, 30)),
         h('span', { text: t('app_' + a.id) }),
         badge[a.id] > 0 ? h('div', { class: 'badge', text: String(badge[a.id]) }) : null))))
@@ -380,7 +381,7 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   switch (data.action) {
     case 'open':
-      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, mechanic: data.mechanic === true, homes: data.homes === true, goods: data.goods === true, clock: data.clock, view: 'home', params: {}, unlocked: false })
+      Object.assign(S, { labels: data.labels, backgrounds: data.backgrounds, init: data.init, money: data.money || {}, call: data.call || null, services: data.services, taxi: data.taxi === true, mechanic: data.mechanic === true, homes: data.homes === true, goods: data.goods === true, cctv: data.cctv === true, clock: data.clock, view: 'home', params: {}, unlocked: false })
       root.hidden = false
       draw()
       break

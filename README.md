@@ -86,6 +86,9 @@ Bank transfers (alert level from `Config.LogTransferAlert`), call endings with d
 ## 1.14.0: where your cars are
 The Vehicles app names the garage, home, dealership or impound lot each car is at, with a button that sets the route. Needs rsg-dealership 1.12.0; with an older version it shows Parked or Out as before.
 
+## 1.15.0: Cameras app
+New app **Cameras**, shown while rsg-cctv is running. It closes the phone and opens the page with your own security cameras and those you may watch (`exports['rsg-cctv']:Open('mine')`). The app that takes pictures is still called Camera.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
