@@ -36,6 +36,7 @@ Config.TransactionLimit = 20 -- shown in the Bank app
 Config.Services = {
     { job = 'police', label = 'Police' },
     { job = 'ambulance', label = 'EMS' },
+    { job = 'fire', label = 'Fire Department' }, -- rsg-firefighter makes it a call for its crew
 }
 Config.AlertLength = 140
 Config.AlertCooldown = 30000

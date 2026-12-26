@@ -592,6 +592,7 @@ Callback.register('alert', function(src, job, text)
         end
     end
     if sent == 0 then return fail('err_nobody') end
+    TriggerEvent('rsg-phone:server:alert', src, job, text, c) -- for the resource of that job
     if Config.LogAlerts then
         exports['rsg-core']:Log('phone', 'alert', { src = src, title = 'Emergency service alert', level = 'warn', text = text, fields = {
             { name = 'Service', value = job }, { name = 'Sent to', value = sent .. ' on duty' } } })

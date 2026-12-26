@@ -174,3 +174,6 @@ The Vehicles app names the garage, home, dealership or impound lot each car is a
 
 ## 1.15.0: Cameras app
 New app **Cameras**, shown while rsg-cctv is running. It closes the phone and opens the page with your own security cameras and those you may watch (`exports['rsg-cctv']:Open('mine')`). The app that takes pictures is still called Camera.
+
+## 1.16.0: fire department
+The Services app can call the fire department (job `fire`, rsg-firefighter). New server event for the resource of a job: `rsg-phone:server:alert (src, job, text, coords)`, sent after an alert reached somebody.
