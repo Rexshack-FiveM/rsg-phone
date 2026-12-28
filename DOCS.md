@@ -203,3 +203,10 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - **Aiming:** hold the right mouse button in the Camera app to look around. Before, the view was locked while the phone was open.
 - **When a photo fails** the app says why: a black picture (turn off DLSS and frame generation) or a FiveM version that gives no picture of the game. The server console gets the reason too.
 - Tested in a browser with a stand-in for the game picture, not in game yet.
+
+## 1.20.0: Live view in the Camera app
+- The box in the Camera app shows the game live, in the shape of the game screen, so you see what will be in the photo.
+- It reads the game picture itself (`html/gameview.js`), only while the Camera app is open, about 30 times a second.
+- When FiveM gives no picture of the game, the box says why: a black picture (turn off DLSS and frame generation), or a FiveM version that gives none. Photos need the same picture, so they fail for the same reason.
+- Tested in a browser with a stand-in for the game picture, not in game yet.
+- **Shutter fixed:** no photo was ever taken, because rsg-screenshot refused the phone's request without saying so, and the phone stayed hidden. Needs **rsg-screenshot 1.2.1**. The phone now also comes back after 2.5 seconds at most, whatever happens.

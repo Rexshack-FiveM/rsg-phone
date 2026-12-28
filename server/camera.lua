@@ -35,15 +35,15 @@ RegisterNetEvent('rsg-phone:server:shoot', function()
     local p, err = ctx(src)
     if not p then return reply(src, false, err) end
     if GetResourceState('rsg-screenshot') ~= 'started' then return reply(src, false, 'err_unavailable') end
-    if shooting[src] then return end
+    if shooting[src] then return reply(src, false, 'err_cooldown') end
     if not ready(src, 'shoot', Config.Camera.cooldown) then return reply(src, false, 'err_cooldown') end
     local count = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_photos WHERE citizenid = ?', { p.citizenid }) or 0
     if count >= Config.Camera.maxPerPlayer then return reply(src, false, 'err_photo_full') end
 
     local cid = p.citizenid
     shooting[src] = true
-    local started = pcall(function()
-        exports['rsg-screenshot']:RequestClientScreenshot(src, {
+    local ok, started = pcall(function()
+        return exports['rsg-screenshot']:RequestClientScreenshot(src, {
             encoding = Config.Camera.encoding, quality = Config.Camera.quality,
             maxWidth = Config.Camera.maxWidth, maxHeight = Config.Camera.maxHeight,
         }, function(data, e)
@@ -65,7 +65,7 @@ RegisterNetEvent('rsg-phone:server:shoot', function()
             reply(src, true, nil, id)
         end)
     end)
-    if not started then
+    if not ok or (not started and shooting[src]) then
         shooting[src] = nil
         reply(src, false, 'err_photo_failed')
     end

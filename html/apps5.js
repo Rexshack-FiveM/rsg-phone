@@ -24,7 +24,7 @@ function finishShot(res) {
 
 window.addEventListener('message', ({ data }) => {
   if (data.action === 'photo') finishShot(data)
-  else if (data.action === 'open' || data.action === 'hide') { looking = false; root.style.visibility = ''; clearTimeout(shotTimer) }
+  else if (data.action === 'open' || data.action === 'hide') { looking = false; if (data.action === 'hide' && stopView) { stopView(); stopView = null } root.style.visibility = ''; clearTimeout(shotTimer) }
 })
 
 // Holding the right mouse button anywhere on the screen turns the view, so the player can aim with the phone open.
@@ -39,7 +39,14 @@ window.addEventListener('mouseup', e => { if (e.button === 2) look(false) })
 window.addEventListener('blur', () => look(false))
 window.addEventListener('contextmenu', e => e.preventDefault())
 
+let stopView = null
 views.camera = ui => {
+  if (stopView) stopView()
+  // The box has the shape of the game screen, so it shows exactly what will be in the photo.
+  const canvas = h('canvas', { width: 560, height: Math.max(120, Math.round(560 * window.innerHeight / window.innerWidth)) })
+  const reason = h('div', { class: 'finder-note' })
+  reason.hidden = true
+  const finder = h('div', { class: 'finder' }, canvas, reason)
   const note = h('div', { class: 'muted', id: 'camnote', text: '' })
   const shutter = h('button', {
     id: 'shutter', class: 'shutter', title: t('cam_shutter'), 'aria-label': t('cam_shutter'),
@@ -51,10 +58,22 @@ views.camera = ui => {
       await sleep(350)
       post('shoot')
       shotTimer = setTimeout(() => finishShot({ ok: false, err: 'err_photo_failed' }), 30000)
+      // The picture is taken by now, or never will be: bring the phone back while the answer is on its way.
+      setTimeout(() => { root.style.visibility = '' }, 2500)
     },
   })
   ui.body.append(topbar(t('app_camera'), 'home', h('button', { class: 'btn small', icon: 'gallery', text: t('app_gallery'), onclick: () => go('gallery') })),
-    h('div', { class: 'finder', text: t('cam_hint') }), shutter, note)
+    finder, shutter, note, h('div', { class: 'muted', text: t('cam_hint') }))
+  let stop = null
+  // Without a picture of the game the box says why, and the shutter still works.
+  const failed = state => { reason.textContent = t(state === 'black' ? 'err_photo_black' : 'err_photo_no_view'); reason.hidden = false }
+  try {
+    stop = startGameView(canvas, state => { if (state === 'game') reason.hidden = true; else failed(state) })
+  } catch (e) {
+    console.warn('[rsg-phone] no live view: ' + e.message)
+    failed('no_view')
+  }
+  stopView = stop
 }
 
 views.gallery = async ui => {
