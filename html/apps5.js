@@ -27,19 +27,31 @@ window.addEventListener('message', ({ data }) => {
   else if (data.action === 'open' || data.action === 'hide') { looking = false; if (data.action === 'hide' && stopView) { stopView(); stopView = null } root.style.visibility = ''; clearTimeout(shotTimer) }
 })
 
-// Holding the right mouse button anywhere on the screen turns the view, so the player can aim with the phone open.
-let looking = false
-function look(on) {
-  if (on === looking) return
-  looking = on
-  post('camLook', { on })
+// Dragging with the right mouse button turns the lens, the mouse wheel zooms. Moves are gathered and sent about 30 times a second.
+let looking = false, moveTimer = null
+let move = { x: 0, y: 0, zoom: 0 }
+function lensMove(x, y, zoom) {
+  move.x += x
+  move.y += y
+  move.zoom += zoom
+  moveTimer ??= setTimeout(() => {
+    moveTimer = null
+    post('camMove', move)
+    move = { x: 0, y: 0, zoom: 0 }
+  }, 33)
 }
-window.addEventListener('mousedown', e => { if (e.button === 2 && S.view === 'camera' && !root.hidden) look(true) })
-window.addEventListener('mouseup', e => { if (e.button === 2) look(false) })
-window.addEventListener('blur', () => look(false))
+const inCamera = () => S.view === 'camera' && !root.hidden
+window.addEventListener('mousedown', e => { if (e.button === 2 && inCamera()) looking = true })
+window.addEventListener('mouseup', e => { if (e.button === 2) looking = false })
+window.addEventListener('blur', () => { looking = false })
+window.addEventListener('mousemove', e => {
+  // Both by the width, so a drag turns equally fast in every direction.
+  if (looking && inCamera()) lensMove(e.movementX / window.innerWidth, e.movementY / window.innerWidth, 0)
+})
+window.addEventListener('wheel', e => { if (inCamera()) lensMove(0, 0, Math.sign(e.deltaY)) }, { passive: true })
 window.addEventListener('contextmenu', e => e.preventDefault())
 
-let stopView = null
+let stopView = null, lensTimer = null
 views.camera = ui => {
   if (stopView) stopView()
   // The box has the shape of the game screen, so it shows exactly what will be in the photo.
@@ -74,6 +86,16 @@ views.camera = ui => {
     failed('no_view')
   }
   stopView = stop
+  // The game looks through the phone for as long as this page is open.
+  if (!lensTimer) {
+    post('camLens', { on: true })
+    lensTimer = setInterval(() => {
+      if (inCamera()) return
+      clearInterval(lensTimer)
+      lensTimer = null
+      post('camLens', { on: false })
+    }, 100)
+  }
 }
 
 views.gallery = async ui => {

@@ -24,6 +24,8 @@ local function loadDict(dict)
     return HasAnimDictLoaded(dict)
 end
 
+function PhoneProp() return prop end -- for client/lens.lua
+
 local function removeProp()
     if prop then
         if DoesEntityExist(prop) then DeleteEntity(prop) end
@@ -63,10 +65,6 @@ local function holdControls()
         while isOpen do
             DisableAllControlActions(0)
             EnableControlAction(0, 249, true) -- push to talk
-            if PhoneLooking then -- Camera app: the right mouse button is held
-                EnableControlAction(0, 1, true) -- look left and right
-                EnableControlAction(0, 2, true) -- look up and down
-            end
             Wait(0)
         end
     end)
@@ -75,7 +73,7 @@ end
 function closePhone()
     if not isOpen then return end
     isOpen = false
-    PhoneLooking = false
+    PhoneLens(false)
     SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'hide' })

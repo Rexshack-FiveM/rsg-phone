@@ -96,6 +96,9 @@ Config.Linked = { perks = { 'blackmarket', 'trader', 'hero', 'deputy' }, tracks 
 
 -- Camera and Gallery (needs rsg-screenshot; the apps are hidden when it is not running). Photos are small pictures kept in the database.
 Config.Camera = { encoding = 'jpg', quality = 0.7, maxWidth = 640, maxHeight = 360, maxKB = 400, maxPerPlayer = 60, cooldown = 4000, page = 6, keepDays = 0 } -- keepDays 0 = keep forever
+-- The view through the phone while the Camera app is open. height: eyes above the middle of the body; reach: how far in front of them the lens is (metres).
+-- fov: view angle without zoom, minFov: fully zoomed in; turnSpeed: degrees for a drag across the whole screen. enabled = false: photos show the normal game view.
+Config.Lens = { enabled = true, height = 0.65, reach = 0.35, fov = 55.0, minFov = 12.0, zoomStep = 4.0, turnSpeed = 140.0, minPitch = -75.0, maxPitch = 75.0 }
 Config.LogPhotos = false -- when on, each photo taken is logged (who and when, never the picture)
 
 -- Find Friends: players who both agreed see each other on the map in the phone and on the game's own map.

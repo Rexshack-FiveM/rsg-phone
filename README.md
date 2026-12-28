@@ -142,3 +142,12 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - When FiveM gives no picture of the game, the box says why: a black picture (turn off DLSS and frame generation), or a FiveM version that gives none. Photos need the same picture, so they fail for the same reason.
 - Tested in a browser with a stand-in for the game picture, not in game yet.
 - **Shutter fixed:** no photo was ever taken, because rsg-screenshot refused the phone's request without saying so, and the phone stayed hidden. Needs **rsg-screenshot 1.2.1**. The phone now also comes back after 2.5 seconds at most, whatever happens.
+
+## 1.21.0: Photos through the phone's lens
+- While the Camera app is open the player looks through the phone (`client/lens.lua`), so the live view and the photo show what is in front of them and not their own back. Leaving the app or closing the phone brings the normal view back.
+- Hold the right mouse button and drag to aim: the player turns along. The mouse wheel zooms. Works in a vehicle too.
+- The own body and phone are hidden on the player's own screen only; everybody else still sees the player.
+- The lens stays at the player's eyes and stops at walls, so it cannot look around corners. It does not start while another script's camera is on the screen (drone, security camera, shop).
+- Settings: `Config.Lens` (`enabled = false` gives the old behaviour).
+- There is no selfie lens yet.
+- Taking photos is confirmed in game; the lens itself was only tested outside the game.

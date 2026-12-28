@@ -78,12 +78,6 @@ RegisterNUICallback('shoot', function(_, cb)
     TriggerServerEvent('rsg-phone:server:shoot')
 end)
 
--- Camera app: the player looks around while the right mouse button is held.
-RegisterNUICallback('camLook', function(data, cb)
-    cb({})
-    PhoneLooking = type(data) == 'table' and data.on == true
-end)
-
 RegisterNetEvent('rsg-phone:client:photo', function(r)
     r = type(r) == 'table' and r or {}
     SendNUIMessage({ action = 'photo', ok = r.ok == true, err = r.err, id = r.id })
