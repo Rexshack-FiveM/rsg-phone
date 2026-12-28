@@ -252,21 +252,6 @@ const views = {
     loadHistory()
   },
 
-  async chirp(ui) {
-    const feed = h('div')
-    S.ui.feed = feed
-    const text = h('textarea', { placeholder: t('whats_happening'), maxLength: 200 })
-    ui.body.append(topbar(t('app_chirp'), 'home'), h('div', { class: 'stack' }, text, h('button', { class: 'btn primary', text: t('post'), onclick: async () => {
-      const r = await rpc('chirpPost', text.value)
-      if (!r.ok) return toast(r.err)
-      text.value = ''
-    } })), h('div', { style: 'height:10px' }), feed)
-    const r = await rpc('chirps')
-    if (S.view !== 'chirp') return
-    if (!r.ok || !r.list.length) return feed.append(emptyText('no_chirps'))
-    for (const c of r.list) feed.append(chirpRow(c))
-  },
-
   async services(ui) {
     const list = h('div')
     const text = h('input', { placeholder: t('alert_text'), maxLength: 140 })
@@ -317,17 +302,6 @@ function addBubble(thread, text, mine) {
   thread.append(h('div', { class: 'bubble' + (mine ? ' mine' : ''), text }))
   const body = thread.closest('.body')
   if (body) body.scrollTop = body.scrollHeight
-}
-
-function chirpRow(c) {
-  return h('div', { class: 'row chirp', 'data-id': c.id },
-    h('div', { class: 'grow' }, h('div', { class: 'handle', text: '@' + c.handle }), h('div', { text: c.body, style: 'white-space:normal;word-break:break-word' }),
-      h('div', { class: 'sub', text: fmtTime(c.created) })),
-    c.mine ? h('button', { class: 'btn small', icon: 'trash', title: t('delete'), 'aria-label': t('delete'), onclick: async e => {
-      const row = e.target.closest('.row')
-      const r = await rpc('chirpDelete', c.id)
-      if (r.ok) row.remove()
-    } }) : null)
 }
 
 /* ------------------------------------------------------------ calls */
@@ -417,7 +391,7 @@ window.addEventListener('message', ({ data }) => {
     case 'chirp':
       if (S.view === 'chirp' && S.ui.feed) {
         S.ui.feed.querySelector('.muted')?.remove()
-        S.ui.feed.prepend(chirpRow(data.chirp))
+        S.ui.feed.prepend(chirpRow(data.chirp)) // html/chirp.js
       }
       break
   }

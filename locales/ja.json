@@ -299,5 +299,12 @@
   "err_ff_asked": "すでに申請済みです。返事を待ってください。",
   "err_ff_wait": "相手に拒否されました。後でもう一度試してください。",
   "err_ff_full": "どちらかの友達が多すぎます",
-  "err_ff_gone": "その申請または友達はもう存在しません"
+  "err_ff_gone": "その申請または友達はもう存在しません",
+  "chirp_add_photo": "写真を追加",
+  "chirp_remove_photo": "写真を外す",
+  "chirp_pick": "写真を選択",
+  "chirp_share": "Chirpに投稿",
+  "chirp_photo_by": "@%s の写真",
+  "err_photo_gone": "この写真はもうありません。",
+  "close": "閉じる"
 }

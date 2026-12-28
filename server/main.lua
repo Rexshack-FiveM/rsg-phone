@@ -16,6 +16,7 @@ local function ensureTables()
     MySQL.update('DELETE FROM rsg_phone_transactions WHERE created < ?', { os.time() - Config.TransactionKeepDays * 86400 })
     if Config.MessageKeepDays > 0 then MySQL.update('DELETE FROM rsg_phone_messages WHERE sent < ?', { os.time() - Config.MessageKeepDays * 86400 }) end
     if Config.ChirpKeepDays > 0 then MySQL.update('DELETE FROM rsg_phone_chirps WHERE created < ?', { os.time() - Config.ChirpKeepDays * 86400 }) end
+    MySQL.update('DELETE ph FROM rsg_phone_chirp_photos ph LEFT JOIN rsg_phone_chirps c ON c.id = ph.chirp_id WHERE c.id IS NULL')
 end
 
 local function ready(src, key, ms)
@@ -253,6 +254,7 @@ AddEventHandler('rsg-core:server:playerLoaded', function(src) loadProfile(src) e
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     local number = MySQL.scalar.await('SELECT phone FROM rsg_phone_profiles WHERE citizenid = ?', { cid })
     if number then MySQL.update('DELETE FROM rsg_phone_messages WHERE sender = ? OR receiver = ?', { number, number }) end
+    MySQL.update.await('DELETE ph FROM rsg_phone_chirp_photos ph JOIN rsg_phone_chirps c ON c.id = ph.chirp_id WHERE c.citizenid = ?', { cid })
     for _, t in ipairs({ 'profiles', 'contacts', 'mails', 'chirps', 'transactions', 'calls', 'handles' }) do
         MySQL.update('DELETE FROM rsg_phone_' .. t .. ' WHERE citizenid = ?', { cid })
     end
@@ -288,6 +290,7 @@ Callback.register('init', function(src)
         unreadMessages = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_messages WHERE receiver = ? AND is_read = 0', { p.number }) or 0,
         unreadMail = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_phone_mails WHERE citizenid = ? AND is_read = 0', { p.citizenid }) or 0,
         call = callOf[src] and true or false,
+        chirpPhotos = Config.ChirpPhotos == true,
         linked = PhoneAPI and PhoneAPI.linked and PhoneAPI.linked() or {},
     }
 end)
@@ -527,26 +530,44 @@ end)
 Callback.register('chirps', function(src)
     local p, d = ctx(src)
     if not p then return fail(d) end
-    return { ok = true, list = MySQL.query.await('SELECT id, handle, body, created, (citizenid = ?) AS mine FROM rsg_phone_chirps ORDER BY id DESC LIMIT ?',
+    return { ok = true, list = MySQL.query.await([[SELECT c.id, c.handle, c.body, c.created, (c.citizenid = ?) AS mine, (ph.chirp_id IS NOT NULL) AS photo
+        FROM rsg_phone_chirps c LEFT JOIN rsg_phone_chirp_photos ph ON ph.chirp_id = c.id ORDER BY c.id DESC LIMIT ?]],
         { p.citizenid, Config.ChirpFeed }) }
 end)
 
-Callback.register('chirpPost', function(src, body)
+-- photo: id of a photo in the player's own gallery. The chirp keeps its own copy, so clearing the gallery does not touch it.
+Callback.register('chirpPost', function(src, body, photo)
     local p, err = ctx(src)
     if not p then return fail(err) end
     if p.settings.airplane then return fail('err_airplane') end
-    body = cleanText(body, Config.ChirpLength)
+    if photo ~= nil then
+        photo = math.tointeger(photo)
+        if not photo then return fail('err_invalid') end
+        if not Config.ChirpPhotos then return fail('err_unavailable') end
+    end
+    -- A photo may go without text; a chirp with neither may not.
+    local empty = type(body) == 'string' and not body:find('[^%s%c]')
+    body = photo and empty and '' or cleanText(body, Config.ChirpLength)
     if not body then return fail('err_invalid') end
+    if photo and not MySQL.scalar.await('SELECT 1 FROM rsg_phone_photos WHERE id = ? AND citizenid = ?', { photo, p.citizenid }) then return fail('err_photo_gone') end
     if not ready(src, 'chirp', Config.ChirpCooldown) then return fail('err_cooldown') end
     local handle, now = p.handle, os.time()
     local id = MySQL.insert.await('INSERT INTO rsg_phone_chirps (citizenid, handle, body, created) VALUES (?, ?, ?, ?)', { p.citizenid, handle, body, now })
+    if photo then
+        local copied = MySQL.update.await('INSERT INTO rsg_phone_chirp_photos (chirp_id, data) SELECT ?, data FROM rsg_phone_photos WHERE id = ? AND citizenid = ?', { id, photo, p.citizenid })
+        if (copied or 0) < 1 then -- deleted from the gallery in between
+            MySQL.update.await('DELETE FROM rsg_phone_chirps WHERE id = ?', { id })
+            return fail('err_photo_gone')
+        end
+    end
     for other, op in pairs(profiles) do
         if not op.settings.airplane then
-            TriggerClientEvent('rsg-phone:client:chirp', other, { id = id, handle = handle, body = body, created = now, mine = other == src })
+            TriggerClientEvent('rsg-phone:client:chirp', other, { id = id, handle = handle, body = body, created = now, mine = other == src, photo = photo ~= nil })
         end
     end
     if Config.LogChirps then
-        exports['rsg-core']:Log('phone', 'chirp', { src = src, title = 'Chirp posted', text = body, fields = { { name = 'Handle', value = handle } } })
+        exports['rsg-core']:Log('phone', 'chirp', { src = src, title = 'Chirp posted', text = body, fields = {
+            { name = 'Handle', value = handle }, { name = 'Photo', value = photo and 'yes' or 'no' } } })
     end
     return { ok = true }
 end)
@@ -556,8 +577,21 @@ Callback.register('chirpDelete', function(src, id)
     if not p then return fail(d) end
     id = math.tointeger(id)
     if not id then return fail('err_invalid') end
-    MySQL.update.await('DELETE FROM rsg_phone_chirps WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    if (MySQL.update.await('DELETE FROM rsg_phone_chirps WHERE id = ? AND citizenid = ?', { id, p.citizenid }) or 0) > 0 then
+        MySQL.update('DELETE FROM rsg_phone_chirp_photos WHERE chirp_id = ?', { id })
+    end
     return { ok = true }
+end)
+
+-- The picture of one chirp. The feed only says that there is one; the phone asks for it when it comes into view.
+Callback.register('chirpPhoto', function(src, id)
+    local p, err = ctx(src)
+    if not p then return fail(err) end
+    id = math.tointeger(id)
+    if not id then return fail('err_invalid') end
+    local data = MySQL.scalar.await('SELECT data FROM rsg_phone_chirp_photos WHERE chirp_id = ?', { id })
+    if not data then return fail('err_photo_gone') end
+    return { ok = true, data = data }
 end)
 
 ---------------------------------------------------------------- services

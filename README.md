@@ -46,7 +46,7 @@ Added while bringing rsg-phone closer to sky_phone (written from scratch, no cod
 ## Social apps (1.6.0)
 - **Feather:** a text feed separate from Chirp. Posts (`Config.Feather.length` characters), likes (toggle) and replies one level deep, under the player's phone handle. Deleting your own post removes its replies and likes. Posts older than `keepDays` are removed on start. Tables `rsg_phone_feather` and `rsg_phone_feather_likes`. Posts are logged to the `phone` Discord channel (`Config.LogFeather`).
 - **Groups:** chats for several phone numbers (`Config.Groups.maxMembers`, `maxPerPlayer`). Create a group from numbers, add members by number, leave. The last `keep` messages per group are stored, a group with no members is deleted. Online members get a notification (respecting Do Not Disturb and airplane mode). Message text is never logged; only creating a group is. Tables `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`.
-- **No photos, video or voice messages:** the phone has no camera or microphone recording, so the photo and video feeds and voice messages of other phones are not included.
+- **No video or voice messages:** the phone records no video or sound, so the video feeds and voice messages of other phones are not included.
 
 ## Linked apps (1.7.0)
 Read-only views of other resources. An app is hidden when its resource is not started. Nothing here changes money, cars or reputation.
@@ -64,14 +64,14 @@ Read-only views of other resources. An app is hidden when its resource is not st
 - **Gallery:** newest first, `Config.Camera.page` photos a page. Tap a photo to see it larger or delete it (press delete twice). Photos are private to the character and removed when the character is deleted.
 - **Limits:** `maxPerPlayer` photos (a full gallery must be cleared first), `cooldown` between shots, `maxKB` for one picture, `keepDays` (0 keeps them forever). Table `rsg_phone_photos` holds the pictures as text, so keep the numbers small.
 - **Discord:** photos are private. `Config.LogPhotos` (off by default) logs who took one and when, never the picture, to the `phone` channel.
-- The camera shows what the game is drawing: it does not move the game camera or add a selfie view. Photos cannot yet be sent in a message or posted to Feather.
+- The camera shows what the game is drawing: it does not move the game camera or add a selfie view. Photos can be posted on Chirp (1.23.0), but not yet sent in a message or posted to Feather.
 
 ## Icons (1.7.1)
 The app tiles and buttons use a built-in outline icon set (`html/icons.js`, SVG drawn on a 24 grid and coloured with the text colour) instead of emoji, so they look the same on every machine. Each app has a solid tile colour (`TILE` in the same file) with a white icon. To add an icon, add its path data to `ICONS`, and for an app a colour to `TILE`. In code, `svgIcon(name, size)` returns the icon, and a button takes `icon: 'name'`.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `phone`. Set `set rsg_webhook_phone "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
+Bank transfers (alert level from `Config.LogTransferAlert`), call endings with duration, chirps (public text, and whether there was a photo), emergency service alerts, and optionally text message metadata (`Config.LogMessages`, never the text itself). Each type has its own `Config.Log...` switch.
 
 ## 1.9.1: fixes
 
@@ -156,3 +156,14 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - Dragging moves the lens around the face. Past `selfieSide` degrees the player turns along (not in a vehicle). The camera starts with the normal lens each time.
 - Settings: the `selfie...` values in `Config.Lens`.
 - Tested outside the game only.
+
+## 1.23.0: Photos on Chirp
+- **Add photo** in Chirp opens the player's own gallery; the chosen photo goes with the text. A photo in the Gallery also has a **Post on Chirp** button. Text is optional when there is a photo.
+- Only photos taken with the phone's camera can be posted, no links to pictures on the internet: a link would show every player's IP address to whoever runs that site, and could show anything.
+- Tap a photo in the feed to see it large beside the phone. Photos are asked for only when they scroll into view.
+- A chirp keeps its own copy of the photo (table `rsg_phone_chirp_photos`), so deleting it from the gallery leaves the chirp alone. The copy goes when the chirp is deleted, gets older than `Config.ChirpKeepDays`, or the character is deleted.
+- The server checks that the photo is in the player's own gallery. `Config.ChirpCooldown` counts for photos too.
+- `Config.ChirpPhotos = false` turns new photos off. The Add photo button is also hidden when rsg-screenshot is not running.
+- The Discord log says whether a chirp had a photo, never shows the picture.
+- With `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` again before updating.
+- Code: `html/chirp.js`. Tested outside the game only.

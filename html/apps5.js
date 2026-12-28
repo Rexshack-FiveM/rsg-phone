@@ -110,32 +110,41 @@ views.camera = ui => {
   }
 }
 
-views.gallery = async ui => {
+views.gallery = ui => {
+  ui.body.append(topbar(t('app_gallery'), 'home', h('button', { class: 'btn small', icon: 'camera', text: t('app_camera'), onclick: () => go('camera') })))
+  return photoPages(ui, 'gallery', (p, page) => go('photo', { id: p.id, page }))
+}
+
+// One page of the own photos with buttons to the other pages, for the view with this name. onPick gets the photo, the page and,
+// once it has loaded, the picture. Also used by html/chirp.js.
+async function photoPages(ui, view, onPick) {
   const mine = S.params
   const page = mine.page || 1
   const grid = h('div', { class: 'photos' })
   const pager = h('div', { class: 'pager' })
-  ui.body.append(topbar(t('app_gallery'), 'home', h('button', { class: 'btn small', icon: 'camera', text: t('app_camera'), onclick: () => go('camera') })), grid, pager)
+  ui.body.append(grid, pager)
   const r = await rpc('gallery', page)
-  if (S.view !== 'gallery' || S.params !== mine) return
+  if (S.view !== view || S.params !== mine) return
   if (!r.ok) return grid.replaceWith(emptyText(r.err || 'err_generic'))
   if (!r.list.length) return grid.replaceWith(emptyText('gal_empty'))
   pager.append(
-    h('button', { class: 'btn small', text: '‹ ' + t('gal_newer'), disabled: r.page <= 1, onclick: () => go('gallery', { page: r.page - 1 }) }),
+    h('button', { class: 'btn small', text: '‹ ' + t('gal_newer'), disabled: r.page <= 1, onclick: () => go(view, { page: r.page - 1 }) }),
     h('span', { text: `${t('gal_count', r.total)} · ${r.page}/${r.pages}` }),
-    h('button', { class: 'btn small', text: t('gal_older') + ' ›', disabled: r.page >= r.pages, onclick: () => go('gallery', { page: r.page + 1 }) }))
+    h('button', { class: 'btn small', text: t('gal_older') + ' ›', disabled: r.page >= r.pages, onclick: () => go(view, { page: r.page + 1 }) }))
   const tiles = r.list.map(p => {
-    const tile = h('button', { class: 'shot', title: fmtTime(p.created), 'aria-label': fmtTime(p.created), text: '…', onclick: () => go('photo', { id: p.id, page: r.page }) })
-    grid.append(tile)
-    return { p, tile }
+    const item = { p, data: null }
+    item.tile = h('button', { class: 'shot', title: fmtTime(p.created), 'aria-label': fmtTime(p.created), text: '…', onclick: () => onPick(p, r.page, item.data) })
+    grid.append(item.tile)
+    return item
   })
   // The server answers one photo at a time (it limits how fast a callback can be called), so they load in turn.
-  for (const { p, tile } of tiles) {
+  for (const item of tiles) {
+    const { p, tile } = item
     for (let attempt = 0; attempt < 4; attempt++) {
-      if (S.view !== 'gallery' || S.params !== mine) return
+      if (S.view !== view || S.params !== mine) return
       const res = await rpc('photo', p.id)
-      if (S.view !== 'gallery' || S.params !== mine) return
-      if (res.ok) { tile.textContent = ''; tile.append(h('img', { src: res.data, alt: fmtTime(p.created) })); break }
+      if (S.view !== view || S.params !== mine) return
+      if (res.ok) { item.data = res.data; tile.textContent = ''; tile.append(h('img', { src: res.data, alt: fmtTime(p.created) })); break }
       await sleep(160)
     }
   }
@@ -161,5 +170,6 @@ views.photo = async ui => {
     if (!r.ok) await sleep(160)
   }
   if (!r || !r.ok) return box.append(emptyText((r && r.err) || 'err_generic'))
-  box.append(h('img', { class: 'bigshot', src: r.data, alt: '' }), del)
+  box.append(h('img', { class: 'bigshot', src: r.data, alt: '' }), h('div', { class: 'chirpsend' },
+    canChirpPhoto() ? h('button', { class: 'btn primary', icon: 'chirp', text: t('chirp_share'), onclick: () => { chirpDraft.photo = { id, data: r.data }; go('chirp') } }) : null, del))
 }

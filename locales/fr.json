@@ -299,5 +299,12 @@
   "err_ff_asked": "Tu as déjà demandé. Attends une réponse.",
   "err_ff_wait": "Cette personne a refusé. Réessaie plus tard.",
   "err_ff_full": "L'un de vous a trop d'amis dans l'application",
-  "err_ff_gone": "Cette demande ou cet ami n'existe plus"
+  "err_ff_gone": "Cette demande ou cet ami n'existe plus",
+  "chirp_add_photo": "Ajouter une photo",
+  "chirp_remove_photo": "Retirer la photo",
+  "chirp_pick": "Choisir une photo",
+  "chirp_share": "Publier sur Chirp",
+  "chirp_photo_by": "Photo de @%s",
+  "err_photo_gone": "Cette photo n'existe plus.",
+  "close": "Fermer"
 }

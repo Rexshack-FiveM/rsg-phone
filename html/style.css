@@ -117,6 +117,21 @@ textarea { resize: none; height: 64px; }
 .bigshot { height: auto; border-radius: 12px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; }
 
+/* Photos on Chirp */
+.chirpsend { display: flex; gap: 8px; }
+.chirpsend .btn { flex: 1; }
+.chirpattached { display: flex; align-items: center; gap: 10px; }
+.chirpattached img { width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.chirpshot { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; margin: 6px 0 4px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.45); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.chirpshot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chirpshot:disabled { cursor: default; }
+.chirpshot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.screen.light .chirpshot:focus-visible { outline-color: #0b0d12; }
+.chirpbig { position: absolute; right: calc(100% + 16px); bottom: 0; width: min(720px, calc(100vw - 3vh - 370px)); border-radius: 16px; overflow: hidden; background: #0b0d12; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 0 2px #2a2f3a; } /* beside the phone */
+.chirpbig img { display: block; width: 100%; max-height: 80vh; object-fit: contain; }
+.chirpbig-foot { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
+.chirpbig-foot .grow { flex: 1; min-width: 0; word-break: break-word; }
+
 /* Find Friends */
 .ffmap { position: relative; height: 270px; border-radius: 14px; overflow: hidden; background: #10a8d4; margin-bottom: 8px; cursor: grab; touch-action: none; }
 .ffmap:active { cursor: grabbing; }

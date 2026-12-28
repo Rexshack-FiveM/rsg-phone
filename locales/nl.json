@@ -299,5 +299,12 @@
   "err_ff_asked": "Je hebt het al gevraagd. Wacht op antwoord.",
   "err_ff_wait": "Deze persoon heeft geweigerd. Probeer het later opnieuw.",
   "err_ff_full": "Een van jullie heeft te veel vrienden in de app",
-  "err_ff_gone": "Dat verzoek of die vriend bestaat niet meer"
+  "err_ff_gone": "Dat verzoek of die vriend bestaat niet meer",
+  "chirp_add_photo": "Foto toevoegen",
+  "chirp_remove_photo": "Foto verwijderen",
+  "chirp_pick": "Kies een foto",
+  "chirp_share": "Op Chirp plaatsen",
+  "chirp_photo_by": "Foto van @%s",
+  "err_photo_gone": "Deze foto bestaat niet meer.",
+  "close": "Sluiten"
 }

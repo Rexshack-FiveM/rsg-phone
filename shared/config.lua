@@ -23,6 +23,7 @@ Config.MailLimit = 50 -- mails shown
 Config.ChirpLength = 200
 Config.ChirpCooldown = 15000
 Config.ChirpFeed = 40
+Config.ChirpPhotos = true -- players may add a photo from their gallery to a chirp (needs rsg-screenshot for the Camera app)
 Config.HandleCooldown = 10000 -- ms between two changes of the Chirp name
 
 Config.TransferMax = 50000
@@ -54,7 +55,7 @@ Config.Backgrounds = {
 Config.LogTransfers = true
 Config.LogTransferAlert = 25000 -- transfers of this much or more get the alert level
 Config.LogCalls = true -- one entry when a call ends (who, how long, how it ended)
-Config.LogChirps = true -- chirps are public, so their text is logged
+Config.LogChirps = true -- chirps are public, so their text is logged (and whether there was a photo, never the picture)
 Config.LogMessages = false -- text messages are private: when on, only who wrote to whom and how long it was is logged, never the text
 Config.LogAlerts = true -- emergency service alerts
 

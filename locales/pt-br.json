@@ -299,5 +299,12 @@
   "err_ff_asked": "Você já pediu. Espere a resposta.",
   "err_ff_wait": "Essa pessoa recusou. Tente de novo mais tarde.",
   "err_ff_full": "Um de vocês tem amigos demais no aplicativo",
-  "err_ff_gone": "Esse pedido ou amigo não existe mais"
+  "err_ff_gone": "Esse pedido ou amigo não existe mais",
+  "chirp_add_photo": "Adicionar foto",
+  "chirp_remove_photo": "Remover foto",
+  "chirp_pick": "Escolha uma foto",
+  "chirp_share": "Postar no Chirp",
+  "chirp_photo_by": "Foto de @%s",
+  "err_photo_gone": "Esta foto não existe mais.",
+  "close": "Fechar"
 }

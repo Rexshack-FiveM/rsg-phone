@@ -299,5 +299,12 @@
   "err_ff_asked": "Ai întrebat deja. Așteaptă un răspuns.",
   "err_ff_wait": "Această persoană a refuzat. Încearcă mai târziu.",
   "err_ff_full": "Unul dintre voi are prea mulți prieteni în aplicație",
-  "err_ff_gone": "Cererea sau prietenul nu mai există"
+  "err_ff_gone": "Cererea sau prietenul nu mai există",
+  "chirp_add_photo": "Adaugă o fotografie",
+  "chirp_remove_photo": "Elimină fotografia",
+  "chirp_pick": "Alege o fotografie",
+  "chirp_share": "Postează pe Chirp",
+  "chirp_photo_by": "Fotografie de la @%s",
+  "err_photo_gone": "Această fotografie nu mai există.",
+  "close": "Închide"
 }

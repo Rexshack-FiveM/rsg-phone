@@ -126,7 +126,7 @@ exports('IsPhoneOpen', function() return isOpen end)
 local allowed = {
     saveSettings = true, contactAdd = true, contactDelete = true, history = true, call = true, answer = true, hangup = true,
     conversations = true, thread = true, send = true, mails = true, mailRead = true, mailDelete = true, transfer = true,
-    transactions = true, chirps = true, chirpPost = true, chirpDelete = true, services = true, alert = true,
+    transactions = true, chirps = true, chirpPost = true, chirpDelete = true, chirpPhoto = true, services = true, alert = true,
 }
 
 PhoneAllowed = allowed

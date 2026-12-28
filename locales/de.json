@@ -299,5 +299,12 @@
   "err_ff_asked": "Du hast schon gefragt. Warte auf eine Antwort.",
   "err_ff_wait": "Diese Person hat abgelehnt. Versuche es später noch einmal.",
   "err_ff_full": "Einer von euch hat zu viele Freunde in der App",
-  "err_ff_gone": "Diese Anfrage oder dieser Freund existiert nicht mehr"
+  "err_ff_gone": "Diese Anfrage oder dieser Freund existiert nicht mehr",
+  "chirp_add_photo": "Foto hinzufügen",
+  "chirp_remove_photo": "Foto entfernen",
+  "chirp_pick": "Foto auswählen",
+  "chirp_share": "Auf Chirp posten",
+  "chirp_photo_by": "Foto von @%s",
+  "err_photo_gone": "Dieses Foto gibt es nicht mehr.",
+  "close": "Schließen"
 }

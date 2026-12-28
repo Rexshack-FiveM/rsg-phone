@@ -299,5 +299,12 @@
   "err_ff_asked": "Zaproszenie już wysłane. Poczekaj na odpowiedź.",
   "err_ff_wait": "Ta osoba odmówiła. Spróbuj później.",
   "err_ff_full": "Jedno z was ma za dużo znajomych w aplikacji",
-  "err_ff_gone": "To zaproszenie lub ten znajomy już nie istnieje"
+  "err_ff_gone": "To zaproszenie lub ten znajomy już nie istnieje",
+  "chirp_add_photo": "Dodaj zdjęcie",
+  "chirp_remove_photo": "Usuń zdjęcie",
+  "chirp_pick": "Wybierz zdjęcie",
+  "chirp_share": "Opublikuj na Chirpie",
+  "chirp_photo_by": "Zdjęcie od @%s",
+  "err_photo_gone": "Tego zdjęcia już nie ma.",
+  "close": "Zamknij"
 }

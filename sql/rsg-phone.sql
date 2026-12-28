@@ -51,6 +51,11 @@ CREATE TABLE IF NOT EXISTS rsg_phone_chirps (
     created INT NOT NULL
 ) DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS rsg_phone_chirp_photos (
+    chirp_id INT PRIMARY KEY,
+    data MEDIUMTEXT NOT NULL
+) DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS rsg_phone_transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     citizenid VARCHAR(12) NOT NULL,
