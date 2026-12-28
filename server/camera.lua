@@ -4,6 +4,9 @@ local ctx, fail, ready = api.ctx, api.fail, api.ready
 local profiles = api.profiles
 local core = exports['rsg-core']
 
+-- What rsg-screenshot says when the game gives no picture, as a text the player can act on.
+local REASONS = { black = 'err_photo_black', no_view = 'err_photo_no_view' }
+
 local shooting = {} -- src -> true while a picture is being taken (cleared on logout: Enhanced reuses server IDs)
 
 local function leave(src) shooting[src] = nil end
@@ -48,7 +51,11 @@ RegisterNetEvent('rsg-phone:server:shoot', function()
             local now = profiles[src]
             -- The player left or changed character while the picture was on its way.
             if not now or now.citizenid ~= cid then return end
-            if e or type(data) ~= 'string' or #data > Config.Camera.maxKB * 1024 or not data:match('^data:image/%a+;base64,') then
+            if e then
+                print(('[rsg-phone] no photo for player %d: %s'):format(src, tostring(e):gsub('[%c^]', ' '):sub(1, 80)))
+                return reply(src, false, REASONS[e] or 'err_photo_failed')
+            end
+            if type(data) ~= 'string' or #data > Config.Camera.maxKB * 1024 or not data:match('^data:image/%a+;base64,') then
                 return reply(src, false, 'err_photo_failed')
             end
             local id = MySQL.insert.await('INSERT INTO rsg_phone_photos (citizenid, data, created) VALUES (?, ?, ?)', { cid, data, os.time() })

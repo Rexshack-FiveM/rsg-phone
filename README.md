@@ -129,3 +129,9 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - New table `rsg_phone_friends`, created on start. With `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.
 - The picture `html/map.webp` is the game's own map artwork, which belongs to Rockstar Games. To use another one, change `MAP` in `html/apps6.js` (size, and where 0, 0 is on it).
 - Tested with stubbed scripts and in a browser, not in game yet.
+
+## 1.19.0: Camera fixed for GTA V Enhanced
+- **Needs rsg-screenshot 1.2.0**, which now takes the picture in a way made for Enhanced. Update both together.
+- **Aiming:** hold the right mouse button in the Camera app to look around. Before, the view was locked while the phone was open.
+- **When a photo fails** the app says why: a black picture (turn off DLSS and frame generation) or a FiveM version that gives no picture of the game. The server console gets the reason too.
+- Tested in a browser with a stand-in for the game picture, not in game yet.

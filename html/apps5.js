@@ -24,8 +24,20 @@ function finishShot(res) {
 
 window.addEventListener('message', ({ data }) => {
   if (data.action === 'photo') finishShot(data)
-  else if (data.action === 'open' || data.action === 'hide') { root.style.visibility = ''; clearTimeout(shotTimer) }
+  else if (data.action === 'open' || data.action === 'hide') { looking = false; root.style.visibility = ''; clearTimeout(shotTimer) }
 })
+
+// Holding the right mouse button anywhere on the screen turns the view, so the player can aim with the phone open.
+let looking = false
+function look(on) {
+  if (on === looking) return
+  looking = on
+  post('camLook', { on })
+}
+window.addEventListener('mousedown', e => { if (e.button === 2 && S.view === 'camera' && !root.hidden) look(true) })
+window.addEventListener('mouseup', e => { if (e.button === 2) look(false) })
+window.addEventListener('blur', () => look(false))
+window.addEventListener('contextmenu', e => e.preventDefault())
 
 views.camera = ui => {
   const note = h('div', { class: 'muted', id: 'camnote', text: '' })
