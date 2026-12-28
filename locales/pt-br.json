@@ -248,6 +248,7 @@
   "app_camera": "Câmera",
   "app_gallery": "Galeria",
   "cam_hint": "Sua foto mostra o que a câmera do celular vê. Mire e aperte o disparador. Segure o botão direito do mouse para olhar ao redor. Use a roda do mouse para dar zoom.",
+  "cam_flip": "Virar câmera (selfie)",
   "cam_shutter": "Tirar foto",
   "cam_taking": "Tirando foto...",
   "cam_saved": "Foto salva na sua galeria.",

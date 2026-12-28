@@ -248,6 +248,7 @@
   "app_camera": "Kamera",
   "app_gallery": "Galerie",
   "cam_hint": "Dein Foto zeigt, was die Handykamera sieht. Ziele und drücke den Auslöser. Halte die rechte Maustaste gedrückt, um dich umzusehen. Mit dem Mausrad zoomst du.",
+  "cam_flip": "Kamera wechseln (Selfie)",
   "cam_shutter": "Foto aufnehmen",
   "cam_taking": "Foto wird aufgenommen...",
   "cam_saved": "Foto in der Galerie gespeichert.",

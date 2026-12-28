@@ -248,6 +248,7 @@
   "app_camera": "Appareil photo",
   "app_gallery": "Galerie",
   "cam_hint": "Ta photo montre ce que voit la caméra du téléphone. Vise, puis appuie sur le déclencheur. Maintiens le clic droit pour regarder autour de toi. Utilise la molette pour zoomer.",
+  "cam_flip": "Changer de caméra (selfie)",
   "cam_shutter": "Prendre une photo",
   "cam_taking": "Prise de la photo...",
   "cam_saved": "Photo enregistrée dans ta galerie.",

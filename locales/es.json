@@ -248,6 +248,7 @@
   "app_camera": "Cámara",
   "app_gallery": "Galería",
   "cam_hint": "Tu foto muestra lo que ve la cámara del teléfono. Apunta y pulsa el disparador. Mantén pulsado el botón derecho del ratón para mirar alrededor. Usa la rueda del ratón para hacer zoom.",
+  "cam_flip": "Girar cámara (selfi)",
   "cam_shutter": "Hacer foto",
   "cam_taking": "Haciendo foto...",
   "cam_saved": "Foto guardada en tu galería.",

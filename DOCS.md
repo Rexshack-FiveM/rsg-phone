@@ -217,5 +217,10 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - The own body and phone are hidden on the player's own screen only; everybody else still sees the player.
 - The lens stays at the player's eyes and stops at walls, so it cannot look around corners. It does not start while another script's camera is on the screen (drone, security camera, shop).
 - Settings: `Config.Lens` (`enabled = false` gives the old behaviour).
-- There is no selfie lens yet.
 - Taking photos is confirmed in game; the lens itself was only tested outside the game.
+
+## 1.22.0: Selfie camera
+- The round button next to the shutter flips the camera. The selfie lens stands at arm's length in front of the player and looks back at them; the player looks into it.
+- Dragging moves the lens around the face. Past `selfieSide` degrees the player turns along (not in a vehicle). The camera starts with the normal lens each time.
+- Settings: the `selfie...` values in `Config.Lens`.
+- Tested outside the game only.

@@ -248,6 +248,7 @@
   "app_camera": "Camera",
   "app_gallery": "Gallery",
   "cam_hint": "Your photo shows what the phone's camera sees. Aim, then press the shutter. Hold the right mouse button to look around. Use the mouse wheel to zoom.",
+  "cam_flip": "Flip camera (selfie)",
   "cam_shutter": "Take photo",
   "cam_taking": "Taking photo...",
   "cam_saved": "Photo saved to your gallery.",

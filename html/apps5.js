@@ -74,8 +74,20 @@ views.camera = ui => {
       setTimeout(() => { root.style.visibility = '' }, 2500)
     },
   })
+  // The game answers which lens is on, so the button never shows the wrong one.
+  const flip = h('button', {
+    class: 'btn cam-flip', icon: 'flip', iconSize: 22, title: t('cam_flip'), 'aria-label': t('cam_flip'), 'aria-pressed': 'false',
+    onclick: async () => {
+      try {
+        const res = await (await fetch(`https://${GetParentResourceName()}/camFlip`, { method: 'POST', body: '{}' })).json()
+        const on = !!res && res.selfie === true
+        flip.setAttribute('aria-pressed', String(on))
+        flip.classList.toggle('on', on)
+      } catch { /* the lens stays as it is */ }
+    },
+  })
   ui.body.append(topbar(t('app_camera'), 'home', h('button', { class: 'btn small', icon: 'gallery', text: t('app_gallery'), onclick: () => go('gallery') })),
-    finder, shutter, note, h('div', { class: 'muted', text: t('cam_hint') }))
+    finder, h('div', { class: 'cam-row' }, h('span'), shutter, flip), note, h('div', { class: 'muted', text: t('cam_hint') }))
   let stop = null
   // Without a picture of the game the box says why, and the shutter still works.
   const failed = state => { reason.textContent = t(state === 'black' ? 'err_photo_black' : 'err_photo_no_view'); reason.hidden = false }
