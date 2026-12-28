@@ -97,3 +97,14 @@ Config.Linked = { perks = { 'blackmarket', 'trader', 'hero', 'deputy' }, tracks 
 -- Camera and Gallery (needs rsg-screenshot; the apps are hidden when it is not running). Photos are small pictures kept in the database.
 Config.Camera = { encoding = 'jpg', quality = 0.7, maxWidth = 640, maxHeight = 360, maxKB = 400, maxPerPlayer = 60, cooldown = 4000, page = 6, keepDays = 0 } -- keepDays 0 = keep forever
 Config.LogPhotos = false -- when on, each photo taken is logged (who and when, never the picture)
+
+-- Find Friends: players who both agreed see each other on the map in the phone and on the game's own map.
+Config.FindFriends = {
+    max = 30, -- friends and open requests per character
+    refreshSeconds = 5, -- how often places are read and sent
+    cooldown = 3000, -- ms between two requests of the same player
+    askAgainMinutes = 10, -- after a request was declined, the same player cannot ask the same person again for this long
+    lowest = -45.0, -- below this height a player is in an underground room or deep under water: friends see the last place above it
+    blip = { sprite = 480, colour = 3, scale = 0.9, minimap = false }, -- minimap true: also on the minimap, not only on the big map
+    log = true, -- Discord log of requests, accepted requests and removed friends (never of places)
+}

@@ -21,6 +21,7 @@ A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housin
 | Goods | Only shown while rsg-importexport is running. Closes the phone and opens the page to order goods (`exports['rsg-importexport']:Open()`) |
 | Cameras | Only shown while rsg-cctv is running. Closes the phone and opens the page of your security cameras (`exports['rsg-cctv']:Open('mine')`) |
 | Races | Only shown while rsg-races is running. Closes the phone and opens the page with races (`exports['rsg-races']:Open()`) |
+| Find Friends | Shows friends who agreed to it on a map, with requests and switches for who may see you |
 
 ## Requirements
 rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works without it, but calls are silent). rsg-screenshot is optional and adds the Camera and Gallery apps.
@@ -44,6 +45,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 | `MessageKeepDays`, `ChirpKeepDays` | Texts and chirps older than this are deleted on start (0 keeps them forever) |
 | `Services`, `AlertLength`, `AlertCooldown` | Job names (from rsg-core `Config.Jobs`) that can be alerted |
 | `Backgrounds` | CSS backgrounds in Settings |
+| `FindFriends` | Find Friends: limits, refresh time, request cooldowns, blip and Discord log |
 
 ## Server exports
 | Export | Purpose |
@@ -59,7 +61,7 @@ rsg-core, rsg-inventory, oxmysql. rsg-voice is needed for calls (the phone works
 `/phone` (F1), `/answercall` (Page Up), `/hangupcall` (Page Down). Players can rebind these in the FiveM key settings. The phone does not open over another script's page.
 
 ## Database
-Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_handles` (Chirp names, unique), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_notes`, `rsg_phone_events`, `rsg_phone_invoices`, `rsg_phone_news`, `rsg_phone_feather`, `rsg_phone_feather_likes`, `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`, `rsg_phone_photos`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
+Created automatically (`sql/rsg-phone.sql` for a manual install): `rsg_phone_profiles` (number and settings per character), `rsg_phone_handles` (Chirp names, unique), `rsg_phone_contacts`, `rsg_phone_messages`, `rsg_phone_mails`, `rsg_phone_chirps`, `rsg_phone_calls`, `rsg_phone_transactions`, `rsg_phone_notes`, `rsg_phone_events`, `rsg_phone_invoices`, `rsg_phone_news`, `rsg_phone_feather`, `rsg_phone_feather_likes`, `rsg_phone_groups`, `rsg_phone_group_members`, `rsg_phone_group_messages`, `rsg_phone_photos`, `rsg_phone_friends`. Numbers belong to the character, so they survive logouts and restarts. Call history older than `CallKeepDays` and transfers older than `TransactionKeepDays` are deleted on start.
 
 ## How calls work
 The server owns the call. A caller can only reach an online player with a phone who is alive, not in airplane mode and not already on a call. When the callee answers, the server puts both in the same rsg-voice call. A call ends on hang up, decline, no answer after `RingSeconds`, logout or leaving the server. Do not disturb silences ringing and message sounds but still shows the notification.
@@ -181,3 +183,17 @@ The Services app can call the fire department (job `fire`, rsg-firefighter). New
 
 ## 1.17.0: Races app
 New app **Races**, shown while rsg-races is running. It closes the phone and opens the page with routes, open races and leaderboards (`exports['rsg-races']:Open()`).
+
+## 1.18.0: Find Friends app
+New app **Find Friends**: players who both agreed see each other on the map.
+- **Asking:** press + and choose a contact or type a number. The other player gets a notification and accepts or declines in the app. Nobody is visible before they accept. After a decline the same player cannot ask again for `askAgainMinutes`. Requests to players who are offline wait for them.
+- **Map in the phone:** drag to move, mouse wheel or the buttons to zoom. Tap a friend for the street, the distance, a waypoint, a call or a message. Places are renewed every `refreshSeconds`.
+- **Friends on the game map:** friends are also blips on the pause map (`blip.minimap = true` adds the minimap). Each player can turn this off in the app.
+- **Privacy:** a switch hides the player from everybody, and every friend has their own switch. Airplane mode, no phone item and being offline hide the player too. Friends only read "No location", never the reason. Removing a friend ends it for both.
+- **Inside a building:** homes, labs and other rooms are in their own world or far below the map (`lowest`), so friends see the last place outside, marked "last seen", with the time. Deep under water works the same way.
+- **Cayo Perico** is not on the map picture: those friends stand at its edge. The game map and the waypoint are right.
+- **Settings:** `Config.FindFriends`. **Discord:** requests, accepted requests and removed friends go to the `phone` channel (`log`), never where somebody is.
+- New table `rsg_phone_friends`, created on start. With `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.
+- The picture `html/map.webp` is the game's own map artwork, which belongs to Rockstar Games. To use another one, change `MAP` in `html/apps6.js` (size, and where 0, 0 is on it).
+- Tested with stubbed scripts and in a browser, not in game yet.
+- **How it works:** `server/friends.lua` keeps every pair in memory (one row per two characters, with a share switch for each side) and reads the positions of players who have friends every `refreshSeconds` on the server. A client only receives places it may see, and never a citizenid. Callbacks: `friends`, `friendAdd`, `friendAnswer`, `friendRemove`, `friendShare`, `friendSet`. The switches of the player are `findHide` and `findMap` in the profile settings.

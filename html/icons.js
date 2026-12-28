@@ -32,6 +32,8 @@ const ICONS = {
   casino: ['M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z', 'M8.5 8.5h.01', 'M15.5 8.5h.01', 'M12 12h.01', 'M8.5 15.5h.01', 'M15.5 15.5h.01'],
   camera: ['M4 8h3.5l1.5-2.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z', 'M12 10a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z'],
   gallery: ['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M3 16l5-5 4 4 3-3 6 6', 'M15.5 8.5h.01'],
+  findfriends: ['M12 21.5s-7.5-6.5-7.5-11.9a7.5 7.5 0 0 1 15 0c0 5.4-7.5 11.9-7.5 11.9z', 'M12 5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M8.5 13.6c.4-1.5 1.7-2.4 3.5-2.4s3.1.9 3.5 2.4'],
+  target: ['M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'M12 2.5V6', 'M12 18v3.5', 'M2.5 12H6', 'M18 12h3.5'],
   trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6'],
   pin: ['M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z', 'M12 7.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z'],
   lock: ['M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z', 'M8 11V8a4 4 0 0 1 8 0v3'],
@@ -49,7 +51,7 @@ const ICONS = {
 const TILE = {
   phone: '#15803d', contacts: '#c2410c', messages: '#0369a1', mail: '#1d4ed8', bank: '#0e7490', chirp: '#0284c7', services: '#b91c1c', taxi: '#a16207', mechanic: '#b45309', homes: '#1d4ed8', goods: '#0f766e', cctv: '#4338ca', races: '#be123c',
   settings: '#475569', notes: '#a16207', calendar: '#b91c1c', calculator: '#3f3f46', clock: '#0f766e', weather: '#0369a1', bills: '#115e59', news: '#9a3412',
-  darkchat: '#1f2937', maps: '#1d4ed8', feather: '#6d28d9', groups: '#0e7490', vehicles: '#334155', dealership: '#b45309', reputation: '#7e22ce', economy: '#047857', casino: '#9f1239', camera: '#334155', gallery: '#a21caf',
+  darkchat: '#1f2937', maps: '#1d4ed8', feather: '#6d28d9', groups: '#0e7490', vehicles: '#334155', dealership: '#b45309', reputation: '#7e22ce', economy: '#047857', casino: '#9f1239', camera: '#334155', gallery: '#a21caf', findfriends: '#0f766e',
 }
 
 function svgIcon(name, size = 24, fill = false) {

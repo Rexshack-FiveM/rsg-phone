@@ -116,3 +116,16 @@ New app **Goods**, shown while rsg-importexport is running. It closes the phone 
 
 ## 1.17.0: Races app
 New app **Races**, shown while rsg-races is running. It closes the phone and opens the page with routes, open races and leaderboards (`exports['rsg-races']:Open()`).
+
+## 1.18.0: Find Friends app
+New app **Find Friends**: players who both agreed see each other on the map.
+- **Asking:** press + and choose a contact or type a number. The other player gets a notification and accepts or declines in the app. Nobody is visible before they accept. After a decline the same player cannot ask again for `askAgainMinutes`. Requests to players who are offline wait for them.
+- **Map in the phone:** drag to move, mouse wheel or the buttons to zoom. Tap a friend for the street, the distance, a waypoint, a call or a message. Places are renewed every `refreshSeconds`.
+- **Friends on the game map:** friends are also blips on the pause map (`blip.minimap = true` adds the minimap). Each player can turn this off in the app.
+- **Privacy:** a switch hides the player from everybody, and every friend has their own switch. Airplane mode, no phone item and being offline hide the player too. Friends only read "No location", never the reason. Removing a friend ends it for both.
+- **Inside a building:** homes, labs and other rooms are in their own world or far below the map (`lowest`), so friends see the last place outside, marked "last seen", with the time. Deep under water works the same way.
+- **Cayo Perico** is not on the map picture: those friends stand at its edge. The game map and the waypoint are right.
+- **Settings:** `Config.FindFriends`. **Discord:** requests, accepted requests and removed friends go to the `phone` channel (`log`), never where somebody is.
+- New table `rsg_phone_friends`, created on start. With `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` before starting this version.
+- The picture `html/map.webp` is the game's own map artwork, which belongs to Rockstar Games. To use another one, change `MAP` in `html/apps6.js` (size, and where 0, 0 is on it).
+- Tested with stubbed scripts and in a browser, not in game yet.

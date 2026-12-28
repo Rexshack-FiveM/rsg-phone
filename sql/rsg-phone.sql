@@ -159,3 +159,15 @@ CREATE TABLE IF NOT EXISTS rsg_phone_photos (
     created INT NOT NULL,
     INDEX idx_phone_photos_cid (citizenid)
 ) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS rsg_phone_friends (
+    a VARCHAR(12) NOT NULL,
+    b VARCHAR(12) NOT NULL,
+    asker VARCHAR(12) NOT NULL,
+    accepted TINYINT NOT NULL DEFAULT 0,
+    share_a TINYINT NOT NULL DEFAULT 1,
+    share_b TINYINT NOT NULL DEFAULT 1,
+    created INT NOT NULL,
+    PRIMARY KEY (a, b),
+    KEY b (b)
+) DEFAULT CHARSET=utf8mb4;

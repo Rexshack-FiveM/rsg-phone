@@ -111,3 +111,32 @@ textarea { resize: none; height: 64px; }
 .bigshot { height: auto; border-radius: 12px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; }
 
+/* Find Friends */
+.ffmap { position: relative; height: 270px; border-radius: 14px; overflow: hidden; background: #10a8d4; margin-bottom: 8px; cursor: grab; touch-action: none; }
+.ffmap:active { cursor: grabbing; }
+.ffmap img { position: absolute; left: 0; top: 0; width: 2880px; height: 3980px; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.ffpin { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.ffpin.on { z-index: 2; }
+.ffpin span { position: absolute; top: 15px; left: 0; transform: translateX(-50%); max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; border-radius: 7px; background: rgba(8,10,14,.82); color: #fff; font-size: 10px; font-weight: 600; }
+.face { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; padding: 0; background: #0f766e; color: #fff; font: inherit; font-weight: 700; }
+.face.none { background: #475569; border-style: dashed; }
+.ffpin .face { position: absolute; left: -15px; top: -15px; pointer-events: auto; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.ffpin.old .face { background: #475569; border-style: dashed; }
+.ffpin.on .face { outline: 3px solid #1d4ed8; }
+.ffpin.me .dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #1d4ed8; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.6); }
+.ffpin.me span { top: 10px; }
+.ffzoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 5px; z-index: 3; }
+.ffzoom .btn, .screen.light .ffzoom .btn { width: 30px; height: 30px; padding: 0; background: rgba(8,10,14,.8); color: #fff; }
+.ffzoom .btn:hover, .screen.light .ffzoom .btn:hover { background: #1f2937; }
+button.row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; }
+.ffrow .face { border-width: 1px; }
+.ffrow .row .sub { white-space: normal; }
+button.toggle .pill { flex: none; }
+.ffrow.on { padding: 8px; border-radius: 14px; background: rgba(255,255,255,.1); margin-bottom: 6px; }
+.ffrow.on > .title { font-weight: 600; }
+.ffrow.on > .btn { width: 100%; }
+.ffnote { padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.35); font-size: 12px; margin-bottom: 6px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.ffmap button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.screen.light .ffrow.on { background: rgba(0,0,0,.08); }
+.screen.light .ffnote { background: rgba(255,255,255,.55); }

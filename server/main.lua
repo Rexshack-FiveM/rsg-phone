@@ -262,6 +262,7 @@ AddEventHandler('playerDropped', function() cleanup(source) end)
 
 MySQL.ready(function()
     if Config.AutoDatabase then ensureTables() end
+    PhoneTablesReady = true -- server/friends.lua waits for it
     local ok, err = pcall(adoptHandles)
     if not ok then print(('^1[rsg-phone] Chirp names: %s^0'):format(tostring(err))) end
     handlesReady = true
@@ -313,7 +314,8 @@ Callback.register('saveSettings', function(src, s)
         renamePosts(p.citizenid, handle)
     end
     local theme = s.theme == 'light' and 'light' or nil
-    p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true, theme = theme, lock = p.settings.lock }
+    p.settings = { background = bg, handle = handle, dnd = s.dnd == true, airplane = s.airplane == true, theme = theme, lock = p.settings.lock,
+        findHide = p.settings.findHide, findMap = p.settings.findMap } -- the last two belong to server/friends.lua
     MySQL.update('UPDATE rsg_phone_profiles SET settings = ? WHERE citizenid = ?', { json.encode(p.settings), p.citizenid })
     if p.settings.airplane and callOf[src] then finish(callOf[src], 'hangup') end
     return { ok = true, handle = handle }
@@ -329,6 +331,7 @@ Callback.register('contactAdd', function(src, name, number)
     -- One entry per number: saving it again renames the contact.
     MySQL.query.await('INSERT INTO rsg_phone_contacts (citizenid, name, number) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name)',
         { p.citizenid, name, number })
+    p.names = nil -- read again by server/friends.lua
     return { ok = true, contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid }) }
 end)
 
@@ -338,6 +341,7 @@ Callback.register('contactDelete', function(src, id)
     id = math.tointeger(id)
     if not id then return fail('err_invalid') end
     MySQL.update.await('DELETE FROM rsg_phone_contacts WHERE id = ? AND citizenid = ?', { id, p.citizenid })
+    p.names = nil
     return { ok = true, contacts = MySQL.query.await('SELECT id, name, number FROM rsg_phone_contacts WHERE citizenid = ? ORDER BY name', { p.citizenid }) }
 end)
 
