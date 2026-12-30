@@ -74,7 +74,7 @@ local function track(src, p)
 end
 
 -- The place of a friend as one player may see it, or nil. The reason (offline, hidden, airplane mode, no phone) is never told.
-local function seenBy(row, viewer, friend)
+local function seenBy(row, friend)
     if not row.accepted or not shares(row, friend) then return nil end
     local src = byNumber[numbers[friend] or '']
     local p, at = src and profiles[src], src and places[src]
@@ -98,7 +98,7 @@ local function push(src, p)
     local list = {}
     if p.settings.findMap ~= false and not p.settings.airplane and carries[src] then
         for other, row in pairs(links[p.citizenid]) do
-            local at = seenBy(row, p.citizenid, other)
+            local at = seenBy(row, other)
             if at then list[#list + 1] = { number = numbers[other], name = nameOf(p, numbers[other]), x = at.x, y = at.y, z = at.z } end
         end
     end
@@ -169,7 +169,7 @@ Callback.register('friends', function(src)
     local now, list = os.time(), {}
     for other, row in pairs(links[p.citizenid] or {}) do
         local f = { number = numbers[other], state = row.accepted and 'friend' or (row.asker == p.citizenid and 'asked' or 'asks'), sharing = shares(row, p.citizenid) }
-        local at = seenBy(row, p.citizenid, other)
+        local at = seenBy(row, other)
         if at then f.x, f.y, f.z, f.signal, f.age = at.x, at.y, at.z, at.signal, now - at.at end
         list[#list + 1] = f
     end

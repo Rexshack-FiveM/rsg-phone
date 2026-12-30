@@ -212,8 +212,9 @@ Callback.register('billPay', function(src, id)
         MySQL.update("UPDATE rsg_phone_invoices SET status = 'open' WHERE id = ?", { id })
         return fail('err_insufficient')
     end
-    if not core:AddMoney(biller, 'bank', inv.amount, 'transfer:invoice_in') then
-        core:AddMoney(src, 'bank', inv.amount, 'transfer:invoice_back')
+    -- by citizen ID: either of them may have left while the database answered
+    if not core:PayCharacter(inv.from_cid, 'bank', inv.amount, 'transfer:invoice_in') then
+        core:PayCharacter(p.citizenid, 'bank', inv.amount, 'transfer:invoice_back')
         MySQL.update("UPDATE rsg_phone_invoices SET status = 'open' WHERE id = ?", { id })
         return fail('err_offline')
     end

@@ -167,3 +167,7 @@ New app **Find Friends**: players who both agreed see each other on the map.
 - The Discord log says whether a chirp had a photo, never shows the picture.
 - With `Config.AutoDatabase = false`, import `sql/rsg-phone.sql` again before updating.
 - Code: `html/chirp.js`. Tested outside the game only.
+
+## 1.23.1: fixes
+- A bill that is paid just as one of the two players leaves the server still reaches the right character. Needs rsg-core 2.24.0.
+- Unused code in Find Friends is gone.
