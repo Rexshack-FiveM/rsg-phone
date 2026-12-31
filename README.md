@@ -171,3 +171,6 @@ New app **Find Friends**: players who both agreed see each other on the map.
 ## 1.23.1: fixes
 - A bill that is paid just as one of the two players leaves the server still reaches the right character. Needs rsg-core 2.24.0.
 - Unused code in Find Friends is gone.
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
