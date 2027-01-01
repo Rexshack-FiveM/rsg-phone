@@ -17,6 +17,7 @@ A phone with eight apps, plus one each for rsg-taxi, rsg-mechanic and rsg-housin
 | Settings | Background, Chirp handle, do not disturb, airplane mode |
 | Taxi | Only shown while rsg-taxi is running. Closes the phone and opens the rsg-taxi booking screen (`exports['rsg-taxi']:Open()`) |
 | Mechanic | Only shown while rsg-mechanic is running. Closes the phone and opens its window to call a mechanic (`exports['rsg-mechanic']:Open()`) |
+| Doorbell | Only shown while rsg-housing is running. Closes the phone and opens the doorbells of your homes (`exports['rsg-housing']:Open('bell')`) |
 | Homes | Only shown while rsg-housing is running. Closes the phone and opens the page with homes (`exports['rsg-housing']:Open()`) |
 | Goods | Only shown while rsg-importexport is running. Closes the phone and opens the page to order goods (`exports['rsg-importexport']:Open()`) |
 | Cameras | Only shown while rsg-cctv is running. Closes the phone and opens the page of your security cameras (`exports['rsg-cctv']:Open('mine')`) |
@@ -239,3 +240,8 @@ New app **Find Friends**: players who both agreed see each other on the map.
 ## 1.23.1: fixes
 - A bill that is paid just as one of the two players leaves the server still reaches the right character. Needs rsg-core 2.24.0.
 - Unused code in Find Friends is gone.
+
+## 1.24.0: Doorbell app
+- New app **Doorbell**, shown while rsg-housing is running. It closes the phone and opens the doorbell page of your homes (`exports['rsg-housing']:Open('bell')`): live view and last visitors. Needs rsg-housing 1.4.0.
+- Server export `Reachable(src)`: `{ silent }` when the player carries a phone that is on, or nil. The doorbells ring through it.
+- A phone call that nobody answered no longer ends another voice call, like a talk through a doorbell.

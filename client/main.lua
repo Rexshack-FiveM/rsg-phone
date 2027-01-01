@@ -166,6 +166,16 @@ RegisterNUICallback('homes', function(_, cb)
     end)
 end)
 
+-- The Doorbell app is the doorbell page of rsg-housing.
+RegisterNUICallback('doorbell', function(_, cb)
+    cb({})
+    closePhone()
+    CreateThread(function()
+        Wait(150)
+        pcall(function() exports['rsg-housing']:Open('bell') end)
+    end)
+end)
+
 -- The Goods app lives in rsg-importexport and works the same way.
 RegisterNUICallback('goods', function(_, cb)
     cb({})

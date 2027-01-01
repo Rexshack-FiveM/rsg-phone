@@ -66,6 +66,7 @@ const APPS = [
   { id: 'taxi', color: '#eab308' },
   { id: 'mechanic', color: '#f59e0b' },
   { id: 'homes', color: '#2563eb' },
+  { id: 'doorbell', color: '#0e7490' },
   { id: 'goods', color: '#0f766e' },
   { id: 'cctv', color: '#4338ca' },
   { id: 'races', color: '#be123c' },
@@ -90,8 +91,8 @@ const emptyText = key => h('div', { class: 'muted', text: t(key) })
 const views = {
   home(ui) {
     const badge = { messages: S.init.unreadMessages, mail: S.init.unreadMail }
-    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (a.id !== 'mechanic' || S.mechanic) && (a.id !== 'homes' || S.homes) && (a.id !== 'goods' || S.goods) && (a.id !== 'cctv' || S.cctv) && (a.id !== 'races' || S.races) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
-      h('div', { class: 'app', onclick: () => (a.id === 'taxi' || a.id === 'mechanic' || a.id === 'homes' || a.id === 'goods' || a.id === 'cctv' || a.id === 'races' ? post(a.id) : go(a.id)) },
+    ui.body.append(h('div', { class: 'apps' }, APPS.filter(a => (a.id !== 'services' || S.services) && (a.id !== 'taxi' || S.taxi) && (a.id !== 'mechanic' || S.mechanic) && ((a.id !== 'homes' && a.id !== 'doorbell') || S.homes) && (a.id !== 'goods' || S.goods) && (a.id !== 'cctv' || S.cctv) && (a.id !== 'races' || S.races) && (!a.needs || (S.init.linked || {})[a.needs])).map(a =>
+      h('div', { class: 'app', onclick: () => (a.id === 'taxi' || a.id === 'mechanic' || a.id === 'homes' || a.id === 'doorbell' || a.id === 'goods' || a.id === 'cctv' || a.id === 'races' ? post(a.id) : go(a.id)) },
         h('div', { class: 'icon', style: `background:${TILE[a.id] || a.color}` }, svgIcon(a.id, 30)),
         h('span', { text: t('app_' + a.id) }),
         badge[a.id] > 0 ? h('div', { class: 'badge', text: String(badge[a.id]) }) : null))))

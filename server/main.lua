@@ -236,7 +236,7 @@ local function finish(id, reason)
         { c.bCid, c.aNum, c.answered and 'in' or 'missed', length, os.time() })
     for _, src in ipairs({ c.a, c.b }) do
         if callOf[src] == id then callOf[src] = nil end
-        voice(src, 0)
+        if c.answered then voice(src, 0) end -- unanswered: they may be talking through a doorbell
         TriggerClientEvent('rsg-phone:client:callEnded', src, id, reason, src == c.b)
     end
 end
@@ -641,6 +641,12 @@ end)
 ---------------------------------------------------------------- exports
 exports('GetPhoneNumber', function(src) return profiles[src] and profiles[src].number end)
 exports('GetSourceByNumber', function(number) return byNumber[tostring(number)] end)
+-- { silent } when the player carries a phone that is on, or nil. For things that ring, like the doorbells of rsg-housing.
+exports('Reachable', function(src)
+    local p = ctx(src)
+    if not p or p.settings.airplane then return nil end
+    return { silent = p.settings.dnd == true }
+end)
 -- target: a server id or a citizenid. The mail is stored even when the player is offline.
 exports('SendMail', function(target, sender, subject, body)
     local cid = type(target) == 'number' and (profiles[target] and profiles[target].citizenid) or (type(target) == 'string' and target) or nil
